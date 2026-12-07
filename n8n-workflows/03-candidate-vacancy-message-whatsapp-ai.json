@@ -1,0 +1,60 @@
+{
+  "name": "RSG 03 - Candidate Vacancy Inquiry to AI Agent & Owner WhatsApp Relay",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rsg-candidate-message",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-candidate-msg",
+      "name": "Candidate Vacancy Message Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "key", "value": "={{ $env.GEMINI_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: 'Draft a concise WhatsApp briefing for Owner Sunil Khilnani with suggested interview slot based on candidate inquiry: ' + JSON.stringify($json.body) }] }] }) }}"
+      },
+      "id": "gemini-mediation-agent",
+      "name": "Gemini AI Mediation Assistant",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v20.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $env.OWNER_SUNIL_WHATSAPP, type: 'text', text: { body: 'Candidate Inquiry for Sunil Khilnani:\\nFrom: ' + $('Candidate Vacancy Message Webhook').item.json.body.senderName + '\\nMessage: ' + $('Candidate Vacancy Message Webhook').item.json.body.message } }) }}"
+      },
+      "id": "whatsapp-forward-sunil",
+      "name": "Forward to Sunil Khilnani WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [780, 300]
+    }
+  ],
+  "connections": {
+    "Candidate Vacancy Message Webhook": {
+      "main": [[{ "node": "Gemini AI Mediation Assistant", "type": "main", "index": 0 }]]
+    },
+    "Gemini AI Mediation Assistant": {
+      "main": [[{ "node": "Forward to Sunil Khilnani WhatsApp", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,85 @@
+{
+  "name": "RSG 02 - Client Vacancy Form to Owner Approval, Gemini Banner & Candidate Broadcast",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rsg-client-vacancy",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-client-vacancy",
+      "name": "Client Vacancy Form Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "schema": { "value": "public" },
+        "table": { "value": "vacancies_db" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "title": "={{ $json.body.title }}",
+            "company_name": "={{ $json.body.companyName }}",
+            "location": "={{ $json.body.location }}",
+            "salary_range": "={{ $json.body.salaryRangeLPA }}",
+            "status": "Pending Owner Review"
+          }
+        }
+      },
+      "id": "insert-vacancy-db",
+      "name": "Save Vacancy to Vacancies Database",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "key", "value": "={{ $env.GEMINI_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: 'Generate a punchy Gemini recruitment banner headline, subheadline, and 3 bullet highlights as JSON for: ' + JSON.stringify($('Client Vacancy Form Webhook').item.json.body) }] }] }) }}"
+      },
+      "id": "gemini-banner-copy",
+      "name": "Gemini AI Vacancy Banner Generator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v20.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $env.OWNER_SUNIL_WHATSAPP, type: 'text', text: { body: 'New Client Vacancy Ready for Review (Sunil Khilnani):\\nRole: ' + $('Client Vacancy Form Webhook').item.json.body.title + '\\nClient: ' + $('Client Vacancy Form Webhook').item.json.body.companyName + '\\nReply PUBLISH to push live.' } }) }}"
+      },
+      "id": "whatsapp-owner-review",
+      "name": "WhatsApp Approval Alert to Sunil Khilnani",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 300]
+    }
+  ],
+  "connections": {
+    "Client Vacancy Form Webhook": {
+      "main": [[{ "node": "Save Vacancy to Vacancies Database", "type": "main", "index": 0 }]]
+    },
+    "Save Vacancy to Vacancies Database": {
+      "main": [[{ "node": "Gemini AI Vacancy Banner Generator", "type": "main", "index": 0 }]]
+    },
+    "Gemini AI Vacancy Banner Generator": {
+      "main": [[{ "node": "WhatsApp Approval Alert to Sunil Khilnani", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

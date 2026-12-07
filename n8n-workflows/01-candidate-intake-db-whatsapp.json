@@ -1,0 +1,91 @@
+{
+  "name": "RSG 01 - Candidate Personal Data Intake to DB & Owner WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rsg-candidate-intake",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-candidate",
+      "name": "Candidate Form Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "schema": { "value": "public" },
+        "table": { "value": "candidates_plain_db" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "full_name": "={{ $json.body.fullName }}",
+            "gmail": "={{ $json.body.email }}",
+            "phone": "={{ $json.body.phone }}",
+            "whatsapp": "={{ $json.body.whatsappNumber }}",
+            "full_address": "={{ $json.body.fullAddress }}",
+            "city": "={{ $json.body.city }}",
+            "desired_role": "={{ $json.body.desiredJobRole }}",
+            "skills": "={{ $json.body.skills.join(', ') }}",
+            "expected_lpa": "={{ $json.body.expectedSalaryLPA }}",
+            "resume_summary": "={{ $json.body.resume.summaryText }}"
+          }
+        }
+      },
+      "id": "postgres-insert-candidate",
+      "name": "Store Unencrypted Candidate Data in DB",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "key", "value": "={{ $env.GEMINI_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: 'Summarize candidate fit for R Shree Ganesh Owner Sunil Khilnani in 2 concise WhatsApp lines: ' + JSON.stringify($json) }] }] }) }}"
+      },
+      "id": "gemini-candidate-summary",
+      "name": "Gemini AI Candidate Fit Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v20.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $env.OWNER_SUNIL_WHATSAPP, type: 'text', text: { body: 'New Candidate Registered for Sunil Khilnani:\\nName: ' + $('Candidate Form Webhook').item.json.body.fullName + '\\nRole: ' + $('Candidate Form Webhook').item.json.body.desiredJobRole + '\\nPhone: ' + $('Candidate Form Webhook').item.json.body.phone } }) }}"
+      },
+      "id": "whatsapp-notify-owner",
+      "name": "WhatsApp Alert to Sunil Khilnani",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 300]
+    }
+  ],
+  "connections": {
+    "Candidate Form Webhook": {
+      "main": [[{ "node": "Store Unencrypted Candidate Data in DB", "type": "main", "index": 0 }]]
+    },
+    "Store Unencrypted Candidate Data in DB": {
+      "main": [[{ "node": "Gemini AI Candidate Fit Summary", "type": "main", "index": 0 }]]
+    },
+    "Gemini AI Candidate Fit Summary": {
+      "main": [[{ "node": "WhatsApp Alert to Sunil Khilnani", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

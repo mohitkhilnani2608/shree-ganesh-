@@ -1,0 +1,742 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  Award,
+  Briefcase,
+  Building2,
+  Calculator,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  FileSpreadsheet,
+  MapPin,
+  MessageCircle,
+  Package,
+  Quote,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Star,
+  Store,
+  UserCheck,
+} from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { PLACEMENT_REVIEWS } from '../data/reviews';
+import { JOB_CATEGORIES, type JobCategory } from '../types';
+import { AnimatedCounter } from './AnimatedCounter';
+import { CandidateRoadmapSection } from './CandidateRoadmapSection';
+import { ScrollReveal3D, TiltCard3D } from './ScrollReveal3D';
+
+const CATEGORIES: JobCategory[] = [...JOB_CATEGORIES];
+
+const CATEGORY_ICONS: Record<JobCategory, React.FC<{ className?: string }>> = {
+  Manager: Briefcase,
+  Supervisor: Package,
+  Telecaller: Store,
+  Helpers: ShoppingBag,
+  Receptionist: FileSpreadsheet,
+  Accountant: Calculator,
+};
+
+export const HomePage: React.FC = () => {
+  const { navigate, vacancies, currentUser, automationConfig } = useApp();
+
+  // Interactive Category Filter
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+
+  // 5-Second Auto-Rotating Full-Image Banner Carousel
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  // Featured Opportunities Auto-Scroller
+  const [featuredIndex, setFeaturedIndex] = useState(0);
+  const [isFeaturedPaused, setIsFeaturedPaused] = useState(false);
+  const featuredTrackRef = useRef<HTMLDivElement | null>(null);
+
+  // Interactive Review Filter
+  const [reviewFilter, setReviewFilter] = useState<'All' | 'Client' | 'Candidate'>('All');
+
+  const openVacancies = vacancies.filter((v) => v.status === 'Open');
+  const totalOpenSeats = openVacancies.reduce((s, v) => s + v.openingsCount, 0);
+
+  const heroSlides = [
+    {
+      id: 'slide-1',
+      shortLabel: 'Jeans & Garment Market',
+      image: '/banners/hero-jeans-showroom.jpg',
+      badge: 'R Shree Ganesh Placement Services • 23+ Years Experience',
+      title: 'Staffing for Wholesale & Retail Jeans Market',
+      subtitle:
+        'Connecting Ulhasnagar, Ambernath, Kalyan & Badlapur shops and showrooms with trusted, experienced market staff.',
+      jobsOffered: [
+        'Jeans Counter Salesmen',
+        'Showroom Managers',
+        'Wholesale Party Dealers',
+        'Lot & Stock Helpers',
+        'Floor Coordinators',
+      ],
+      filterCategory: 'Manager' as JobCategory,
+    },
+    {
+      id: 'slide-2',
+      shortLabel: 'Accountants & GST Staff',
+      image: '/banners/hero-ca-accounts.jpg',
+      badge: 'CA Firms, Traders & Commercial Offices',
+      title: 'Chartered Accountants, Tally Prime & GST Specialists',
+      subtitle:
+        'Verified accounting and taxation professionals ready for CA practices, wholesale firms, and local businesses.',
+      jobsOffered: [
+        'Chartered Accountants (CA)',
+        'Tally Prime Accountants',
+        'GST & TDS Executives',
+        'Audit Assistants',
+        'Billing & Invoice Clerks',
+      ],
+      filterCategory: 'Accountant' as JobCategory,
+    },
+    {
+      id: 'slide-3',
+      shortLabel: 'Supervisors, Telecallers & Helpers',
+      image: '/banners/hero-mediation-desk.jpg',
+      badge: 'Ulhasnagar & Ambernath Offices • Direct Owner Mediation',
+      title: 'Supervisors, Receptionists, Telecallers & Helpers',
+      subtitle:
+        'Complete local manpower support coordinated personally by Sunil Khilnani for shops, offices, and godowns.',
+      jobsOffered: [
+        'Receptionists & Front Desk',
+        'Telecallers & Order Follow-Up',
+        'Godown & Dispatch Supervisors',
+        'Packing & Delivery Helpers',
+        'Showroom Managers',
+      ],
+      filterCategory: 'Supervisor' as JobCategory,
+    },
+  ];
+
+  // Auto-rotate hero banner every 5 seconds continuously
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [activeSlide, heroSlides.length]);
+
+  const currentSlide = heroSlides[activeSlide];
+
+  const featuredVacancies = openVacancies
+    .filter((v) => selectedCategory === 'All' || v.category === selectedCategory)
+    .slice(0, 9);
+
+  // Auto-move Featured Opportunities scroller every 3 seconds
+  useEffect(() => {
+    if (isFeaturedPaused || featuredVacancies.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setFeaturedIndex((prev) => {
+        const next = (prev + 1) % featuredVacancies.length;
+        const container = featuredTrackRef.current;
+        if (container) {
+          const cardWidth = container.firstElementChild
+            ? (container.firstElementChild as HTMLElement).offsetWidth + 20
+            : 360;
+          container.scrollTo({
+            left: next === 0 ? 0 : next * cardWidth,
+            behavior: 'smooth',
+          });
+        }
+        return next;
+      });
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [isFeaturedPaused, featuredVacancies.length]);
+
+  const scrollFeaturedTo = (nextIdx: number) => {
+    if (featuredVacancies.length === 0) return;
+    const bounded = (nextIdx + featuredVacancies.length) % featuredVacancies.length;
+    setFeaturedIndex(bounded);
+    const container = featuredTrackRef.current;
+    if (container) {
+      const cardWidth = container.firstElementChild
+        ? (container.firstElementChild as HTMLElement).offsetWidth + 20
+        : 360;
+      container.scrollTo({
+        left: bounded === 0 ? 0 : bounded * cardWidth,
+        behavior: 'smooth',
+      });
+    }
+  };
+
+  const whatsappDigits = automationConfig.ownerWhatsApp.replace(/[^0-9]/g, '');
+
+  return (
+    <div className="bg-[#F8FAFC]">
+      {/* FULL-IMAGE 5-SECOND ROTATING JOBS CAROUSEL BANNER (NO PAYS, NO SEARCH BAR) */}
+      <section className="relative w-full overflow-hidden bg-[#0F172A]">
+        {/* Full-Width Background Image Layer */}
+        <div className="relative min-h-[430px] w-full sm:min-h-[480px]">
+          {heroSlides.map((slide, idx) => (
+            <img
+              key={`${slide.id}-${activeSlide === idx ? 'active' : 'idle'}`}
+              src={slide.image}
+              alt={slide.shortLabel}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                activeSlide === idx
+                  ? 'animate-ken-burns opacity-100'
+                  : 'pointer-events-none opacity-0'
+              }`}
+            />
+          ))}
+
+          {/* Directional Dark Gradient Scrim for Crisp Readability */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0F172A]/95 via-[#0F172A]/75 to-[#0F172A]/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-transparent to-[#0F172A]/20" />
+
+          {/* Left/Right Carousel Arrows */}
+          <button
+            type="button"
+            aria-label="Previous Slide"
+            onClick={() =>
+              setActiveSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)
+            }
+            className="absolute left-3 top-1/2 z-20 -translate-y-1/2 rounded-full border border-white/25 bg-[#0F172A]/60 p-2.5 text-white backdrop-blur-md transition-colors hover:bg-[#2563EB] sm:left-6"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next Slide"
+            onClick={() => setActiveSlide((prev) => (prev + 1) % heroSlides.length)}
+            className="absolute right-3 top-1/2 z-20 -translate-y-1/2 rounded-full border border-white/25 bg-[#0F172A]/60 p-2.5 text-white backdrop-blur-md transition-colors hover:bg-[#2563EB] sm:right-6"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+
+          {/* Foreground Content Overlay */}
+          <div className="relative z-10 mx-auto flex min-h-[430px] max-w-7xl flex-col justify-center px-12 py-12 sm:min-h-[480px] sm:px-16 lg:py-14">
+            <div key={currentSlide.id} className="animate-slide-up max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5EEAD4]/40 bg-[#0D9488]/25 px-3.5 py-1 text-xs font-semibold text-[#99F6E4] backdrop-blur-md">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  {currentSlide.badge}
+                </span>
+              </div>
+
+              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
+                {currentSlide.title}
+              </h1>
+
+              <p className="mt-3.5 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
+                {currentSlide.subtitle}
+              </p>
+
+              {/* Jobs We Provide Chips (No Salary / Pay Mentioned) */}
+              <div className="mt-6">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5EEAD4]">
+                  Jobs We Provide In This Division:
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {currentSlide.jobsOffered.map((jobName) => (
+                    <span
+                      key={jobName}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#5EEAD4]" />
+                      {jobName}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Clean Role Entry Actions */}
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <button
+                  onClick={() =>
+                    navigate(
+                      currentUser?.role === 'participant' ? 'participant-portal' : 'auth'
+                    )
+                  }
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-xs font-semibold text-white shadow-md transition-colors hover:bg-[#1D4ED8] sm:text-sm"
+                >
+                  <ClipboardList className="h-4 w-4" />
+                  Register for Job (Candidates)
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => navigate('client-preview')}
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20 sm:text-sm"
+                >
+                  <Building2 className="h-4 w-4 text-[#5EEAD4]" />
+                  Hire Staff (Client Form)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ACHIEVEMENTS & EXPERIENCE BAND */}
+      <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-b from-[#0F172A] via-[#131C36] to-[#0F172A] py-12 text-white">
+        <div className="animate-float-slow pointer-events-none absolute -left-24 top-0 h-64 w-64 rounded-full bg-[#2563EB]/20 blur-3xl" />
+        <div className="animate-float-reverse pointer-events-none absolute -right-24 bottom-0 h-64 w-64 rounded-full bg-[#0D9488]/20 blur-3xl" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#5EEAD4]">
+                Achievements &amp; Proven Track Record
+              </p>
+              <h2 className="mt-1 text-2xl font-bold sm:text-3xl">
+                23+ Years of Trusted Placement Excellence
+              </h2>
+            </div>
+            <p className="max-w-md text-xs leading-relaxed text-slate-300">
+              Led by Founder <strong>Sunil Khilnani</strong>, R Shree Ganesh Placement Services
+              has built enduring partnerships across local jeans &amp; garment markets, CA firms,
+              trading shops, and offices.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-5 sm:grid-cols-3">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+              <Award className="h-6 w-6 text-[#5EEAD4]" />
+              <p className="font-mono-num mt-3 text-3xl font-extrabold text-white">
+                <AnimatedCounter target={23} suffix="+ Years" durationMs={1300} />
+              </p>
+              <p className="mt-1 text-xs font-semibold text-slate-200">
+                Proven Placement Experience
+              </p>
+              <p className="mt-1 text-[11px] text-slate-400">
+                Trusted mediation since 2003 across Maharashtra &amp; Pan-India
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+              <UserCheck className="h-6 w-6 text-[#60A5FA]" />
+              <p className="font-mono-num mt-3 text-3xl font-extrabold text-white">
+                <AnimatedCounter target={5000} suffix="+" durationMs={1600} />
+              </p>
+              <p className="mt-1 text-xs font-semibold text-slate-200">
+                Successful Candidates Placed
+              </p>
+              <p className="mt-1 text-[11px] text-slate-400">
+                Counter staff, Tally accountants, CA assistants &amp; managers
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+              <Building2 className="h-6 w-6 text-[#5EEAD4]" />
+              <p className="font-mono-num mt-3 text-3xl font-extrabold text-white">
+                <AnimatedCounter target={1000} suffix="+" durationMs={1450} />
+              </p>
+              <p className="mt-1 text-xs font-semibold text-slate-200">
+                Verified Hiring Clients
+              </p>
+              <p className="mt-1 text-[11px] text-slate-400">
+                Active mandates with {totalOpenSeats} live openings today
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ANIMATED FROSTED COLOR CANVAS: SECTORS & 3-SECOND MOVING JOB SCROLLER */}
+      <div className="bg-soft-grid relative overflow-hidden bg-gradient-to-br from-[#DBEAFE]/75 via-[#ECFEFF] to-[#E0E7FF]">
+        <div className="animate-float-slow pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full bg-[#3B82F6]/20 blur-3xl" />
+        <div className="animate-float-reverse pointer-events-none absolute -right-20 top-72 h-96 w-96 rounded-full bg-[#14B8A6]/20 blur-3xl" />
+
+        {/* INTERACTIVE INDUSTRY SECTORS EXPLORER */}
+        <section className="relative mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+          <ScrollReveal3D>
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Interactive Sector Explorer
+                </span>
+                <h2 className="mt-2 text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
+                  Explore Hiring Demand by Industry
+                </h2>
+              </div>
+              <p className="text-xs font-medium text-[#334155]">
+                Click any sector to filter the 3-second moving opportunities below
+              </p>
+            </div>
+          </ScrollReveal3D>
+
+          <div className="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-6">
+            {CATEGORIES.map((cat, idx) => {
+              const Icon = CATEGORY_ICONS[cat];
+              const seats = openVacancies
+                .filter((v) => v.category === cat)
+                .reduce((sum, v) => sum + v.openingsCount, 0);
+              const active = selectedCategory === cat;
+              return (
+                <ScrollReveal3D key={cat} delayMs={idx * 60}>
+                  <TiltCard3D>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory(active ? 'All' : cat);
+                        setFeaturedIndex(0);
+                        const el = document.getElementById('featured-opportunities');
+                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      className={`group flex w-full flex-col items-start rounded-2xl border p-4 text-left backdrop-blur-md transition-all ${
+                        active
+                          ? 'border-[#2563EB] bg-gradient-to-br from-[#2563EB] to-[#1E40AF] text-white shadow-lg shadow-blue-500/25'
+                          : 'border-white/80 bg-white/85 shadow-sm hover:-translate-y-0.5 hover:border-[#2563EB]/50 hover:bg-white hover:shadow-md'
+                      }`}
+                    >
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${
+                          active
+                            ? 'bg-white/20 text-white'
+                            : 'bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] text-[#2563EB]'
+                        }`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <p
+                        className={`mt-3 text-xs font-bold ${
+                          active ? 'text-white' : 'text-[#0F172A]'
+                        }`}
+                      >
+                        {cat}
+                      </p>
+                      <p
+                        className={`font-mono-num mt-1 text-[11px] font-semibold ${
+                          active ? 'text-[#99F6E4]' : 'text-[#0D9488]'
+                        }`}
+                      >
+                        {seats} Open Seats
+                      </p>
+                    </button>
+                  </TiltCard3D>
+                </ScrollReveal3D>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 3-SECOND MOVING FEATURED OPPORTUNITIES SCROLLER */}
+        <section id="featured-opportunities" className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <ScrollReveal3D>
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#0F766E]">
+                  Curated Openings
+                </p>
+                <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[#0F172A]">
+                  Featured Opportunities
+                </h2>
+                <p className="mt-1.5 text-sm text-[#334155]">
+                  Verified mandates open for immediate applications and direct Owner appointments.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="Previous Featured Job"
+                  onClick={() => scrollFeaturedTo(featuredIndex - 1)}
+                  className="rounded-xl border border-white/80 bg-white/90 p-2 text-[#0F172A] shadow-xs hover:bg-[#2563EB] hover:text-white"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next Featured Job"
+                  onClick={() => scrollFeaturedTo(featuredIndex + 1)}
+                  className="rounded-xl border border-white/80 bg-white/90 p-2 text-[#0F172A] shadow-xs hover:bg-[#2563EB] hover:text-white"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => navigate('jobs')}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#2563EB]"
+                >
+                  View All ({openVacancies.length})
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          </ScrollReveal3D>
+
+          {/* Category Pills */}
+          <div className="mt-6 flex flex-wrap gap-2">
+            {['All', ...CATEGORIES].map((cat) => (
+              <button
+                key={cat}
+                onClick={() => {
+                  setSelectedCategory(cat);
+                  setFeaturedIndex(0);
+                }}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  selectedCategory === cat
+                    ? 'bg-gradient-to-r from-[#2563EB] to-[#0D9488] text-[#FFFFFF] shadow-sm'
+                    : 'border border-white/80 bg-white/85 text-[#334155] hover:border-[#2563EB]/50 hover:bg-white'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {/* 3-Second Auto-Scrolling Horizontal Job Track */}
+          {featuredVacancies.length === 0 ? (
+            <div className="mt-8 rounded-2xl border border-dashed border-[#CBD5E1] bg-white/80 p-10 text-center backdrop-blur-sm">
+              <p className="text-sm font-semibold text-[#0F172A]">
+                No openings match your current filter.
+              </p>
+              <button
+                onClick={() => setSelectedCategory('All')}
+                className="mt-2 text-xs font-semibold text-[#2563EB] hover:underline"
+              >
+                Show all categories
+              </button>
+            </div>
+          ) : (
+            <>
+              <div
+                ref={featuredTrackRef}
+                onMouseEnter={() => setIsFeaturedPaused(true)}
+                onMouseLeave={() => setIsFeaturedPaused(false)}
+                className="mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 scroll-smooth"
+              >
+                {featuredVacancies.map((vac, idx) => {
+                  const isHighlighted = idx === featuredIndex % featuredVacancies.length;
+                  return (
+                    <div
+                      key={vac.id}
+                      className={`flex w-[320px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-t-4 bg-white/95 p-6 backdrop-blur-md transition-all duration-500 sm:w-[365px] ${
+                        isHighlighted
+                          ? 'border-[#2563EB]/60 border-t-[#0D9488] shadow-xl shadow-blue-500/15 -translate-y-1'
+                          : 'border-white/90 border-t-[#2563EB] shadow-md hover:-translate-y-1 hover:shadow-lg'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-md bg-gradient-to-r from-[#EFF6FF] to-[#DBEAFE] px-2.5 py-1 text-[11px] font-bold text-[#1D4ED8]">
+                            {vac.category}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-semibold text-[#166534]">
+                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#16A34A]" />
+                            Verified
+                          </span>
+                        </div>
+
+                        <h3 className="mt-3.5 text-lg font-bold text-[#0F172A]">{vac.title}</h3>
+                        <p className="mt-1 text-sm font-medium text-[#475569]">{vac.companyName}</p>
+
+                        <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#475569]">
+                          <span className="flex items-center gap-1">
+                            <MapPin className="h-3.5 w-3.5 text-[#2563EB]" /> {vac.location}
+                          </span>
+                          <span>•</span>
+                          <span>
+                            {vac.experienceMin}–{vac.experienceMax} yrs
+                          </span>
+                          <span>•</span>
+                          <span>{vac.workMode}</span>
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {vac.skillsRequired.slice(0, 3).map((skill) => (
+                            <span
+                              key={skill}
+                              className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-medium text-[#475569]"
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="mt-6 flex items-center justify-between border-t border-[#E2E8F0] pt-4">
+                        <div>
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
+                            Package
+                          </p>
+                          <p className="font-mono-num text-sm font-bold text-[#0D9488]">
+                            {vac.salaryRangeLPA}
+                          </p>
+                        </div>
+
+                        <button
+                          onClick={() => navigate('jobs')}
+                          className="rounded-xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] px-4 py-2 text-xs font-semibold text-[#FFFFFF] shadow-xs transition-all hover:shadow-md"
+                        >
+                          Apply Now
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Scroller Indicator Dots */}
+              <div className="mt-3 flex items-center justify-center gap-2">
+                {featuredVacancies.map((vac, idx) => (
+                  <button
+                    key={vac.id}
+                    type="button"
+                    aria-label={`Jump to featured job ${idx + 1}`}
+                    onClick={() => scrollFeaturedTo(idx)}
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      idx === featuredIndex % featuredVacancies.length
+                        ? 'w-7 bg-[#2563EB]'
+                        : 'w-2 bg-[#94A3B8]/50 hover:bg-[#2563EB]/50'
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+
+        {/* CANDIDATE 5-STEP PLACEMENT ROUTE & FEE TERMS (VISIBLE TO ALL) */}
+        <CandidateRoadmapSection
+          variant="full"
+          onStartRegister={() =>
+            navigate(currentUser?.role === 'participant' ? 'participant-portal' : 'auth')
+          }
+        />
+      </div>
+
+      {/* TRANSPARENT BLOCKS REVIEWS SECTION */}
+      <section className="relative overflow-hidden border-t border-[#E2E8F0] bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#0F766E] py-16 text-white">
+        {/* Decorative ambient glow orbs behind transparent glass blocks */}
+        <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#2563EB]/30 blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 bottom-10 h-80 w-80 rounded-full bg-[#0D9488]/30 blur-3xl" />
+
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#5EEAD4] backdrop-blur-sm">
+                <Quote className="h-3.5 w-3.5" /> Client &amp; Candidate Reviews
+              </span>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-white">
+                What Local Businesses &amp; Candidates Say
+              </h2>
+              <p className="mt-1.5 text-sm text-slate-300">
+                Verified feedback from wholesale shops, CA firms, and placed candidates (ready for
+                new real reviews anytime).
+              </p>
+            </div>
+
+            {/* Review Filter Pills */}
+            <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 p-1 backdrop-blur-md">
+              {(['All', 'Client', 'Candidate'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setReviewFilter(tab)}
+                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    reviewFilter === tab
+                      ? 'bg-white text-[#0F172A] shadow-xs'
+                      : 'text-slate-200 hover:bg-white/10'
+                  }`}
+                >
+                  {tab === 'All' ? 'All Reviews' : `${tab}s`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Transparent Glassmorphic Review Blocks */}
+          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+            {PLACEMENT_REVIEWS.filter(
+              (r) => reviewFilter === 'All' || r.reviewerType === reviewFilter
+            ).map((rev) => (
+              <div
+                key={rev.id}
+                className="flex flex-col justify-between rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-md transition-all hover:border-white/35 hover:bg-white/15"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-0.5 text-amber-300">
+                      {Array.from({ length: rev.rating }).map((_, idx) => (
+                        <Star key={idx} className="h-3.5 w-3.5 fill-amber-300" />
+                      ))}
+                    </div>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                        rev.reviewerType === 'Client'
+                          ? 'bg-[#0D9488]/30 text-[#99F6E4] ring-1 ring-[#5EEAD4]/40'
+                          : 'bg-[#2563EB]/40 text-blue-100 ring-1 ring-blue-300/40'
+                      }`}
+                    >
+                      {rev.reviewerType}
+                    </span>
+                  </div>
+
+                  <p className="mt-4 text-xs leading-relaxed text-slate-100">
+                    &ldquo;{rev.reviewText}&rdquo;
+                  </p>
+                </div>
+
+                <div className="mt-5 border-t border-white/15 pt-3.5">
+                  <p className="text-sm font-bold text-white">{rev.reviewerName}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-300">{rev.roleOrBusiness}</p>
+                  <p className="mt-1 text-[10px] font-medium text-[#5EEAD4]">
+                    Verified Review • {rev.dateLabel}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Quick Bottom CTA Strip */}
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-md">
+              <div>
+                <h3 className="flex items-center gap-2 text-sm font-bold text-white">
+                  <ClipboardList className="h-4 w-4 text-[#5EEAD4]" />
+                  Looking for a Job in Accounts, CA or Jeans Market?
+                </h3>
+                <p className="mt-1 text-xs text-slate-300">
+                  Register once and message Sunil Khilnani directly.
+                </p>
+              </div>
+              <button
+                onClick={() => navigate('auth')}
+                className="shrink-0 rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#0F172A] hover:bg-slate-100"
+              >
+                Candidate Login
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-md">
+              <div>
+                <h3 className="flex items-center gap-2 text-sm font-bold text-white">
+                  <Building2 className="h-4 w-4 text-[#5EEAD4]" />
+                  Need Counter Staff, Tally Clerk or CA Staff?
+                </h3>
+                <p className="mt-1 text-xs text-slate-300">
+                  Submit a Client Vacancy Form or ping our WhatsApp desk.
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-2">
+                <button
+                  onClick={() => navigate('client-preview')}
+                  className="rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-bold text-white hover:bg-[#0F766E]"
+                >
+                  Post a Job
+                </button>
+                <a
+                  href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
+                    'Hello Sunil Khilnani, I would like to discuss placement services at R Shree Ganesh.'
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/20"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  WA
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};

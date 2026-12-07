@@ -1,0 +1,69 @@
+{
+  "name": "RSG 05 - Boss Sunil Khilnani Direct WhatsApp Candidate Outreach (+91 93706 22591)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rsg-boss-send-whatsapp",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-boss-whatsapp",
+      "name": "Boss Dashboard WhatsApp Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst rawTo = String(body.toPhone || '').replace(/\\D/g, '');\nconst toDigits = rawTo.length === 10 ? '91' + rawTo : rawTo;\nif (!toDigits || toDigits.length < 10) {\n  throw new Error('Invalid candidate phone number: ' + (body.toPhone || 'empty'));\n}\nreturn [{\n  json: {\n    toDigits,\n    fromOwnerName: body.fromOwnerName || 'Sunil Khilnani',\n    fromOwnerPhone: body.fromOwnerPhone || '+91 93706 22591',\n    candidateName: body.candidateName || 'Candidate',\n    templateId: body.templateId || 'custom',\n    messageText: String(body.messageText || '').trim()\n  }\n}];"
+      },
+      "id": "normalize-boss-whatsapp",
+      "name": "Normalize Candidate Number & Stamp Boss Sender",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v20.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: $json.toDigits, type: 'text', text: { preview_url: false, body: $json.messageText } }) }}"
+      },
+      "id": "meta-cloud-send-from-9370622591",
+      "name": "Send via Boss WhatsApp Cloud API (+91 93706 22591)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Boss Dashboard WhatsApp Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Candidate Number & Stamp Boss Sender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Candidate Number & Stamp Boss Sender": {
+      "main": [
+        [
+          {
+            "node": "Send via Boss WhatsApp Cloud API (+91 93706 22591)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

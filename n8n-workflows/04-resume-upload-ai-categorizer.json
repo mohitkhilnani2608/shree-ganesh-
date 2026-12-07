@@ -1,0 +1,117 @@
+{
+  "name": "RSG 04 - Candidate Resume Upload to Vacancy DB AI Categorizer & WhatsApp Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rsg-resume-categorize",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-resume-upload",
+      "name": "Candidate Resume Upload Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, title, company_name, category, skills_required FROM vacancies_db WHERE status = 'Open';"
+      },
+      "id": "fetch-open-vacancies",
+      "name": "Load Open Vacancy Requirements from DB",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "key", "value": "={{ $env.GEMINI_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: 'Categorize this candidate resume into one of [Manager | Supervisor | Telecaller | Helpers | Receptionist | Accountant] and rank matching open vacancies as JSON. Resume: ' + $('Candidate Resume Upload Webhook').item.json.body.resumeText + ' | Open Vacancies: ' + JSON.stringify($json) }] }] }) }}"
+      },
+      "id": "gemini-categorize-resume",
+      "name": "Gemini AI Resume Categorizer & Matcher",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": { "value": "public" },
+        "table": { "value": "candidates_personal_db" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "gmail": "={{ $('Candidate Resume Upload Webhook').item.json.body.email }}",
+            "category": "={{ $json.predictedCategory }}",
+            "skills": "={{ $json.extractedSkills.join(', ') }}",
+            "resume_file_name": "={{ $('Candidate Resume Upload Webhook').item.json.body.fileName }}"
+          }
+        }
+      },
+      "id": "upsert-categorized-candidate",
+      "name": "Save Categorized Candidate to DB",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [960, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v20.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $env.OWNER_SUNIL_WHATSAPP, type: 'text', text: { body: 'AI Resume Categorized for Sunil Khilnani:\\nCandidate: ' + $('Candidate Resume Upload Webhook').item.json.body.fullName + '\\nMobile: ' + ($('Candidate Resume Upload Webhook').item.json.body.phone || 'Not provided') + '\\nCategory: ' + $json.predictedCategory + '\\nTop Match: ' + ($json.topVacancyTitle || 'Pending') } }) }}"
+      },
+      "id": "whatsapp-categorized-alert",
+      "name": "WhatsApp Categorized Summary to Sunil Khilnani",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, 240]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v20.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: String($('Candidate Resume Upload Webhook').item.json.body.phone || '').replace(/[^0-9]/g, ''), type: 'text', text: { body: 'Namaste ' + $('Candidate Resume Upload Webhook').item.json.body.fullName + ' ji,\\nWe received your resume at R Shree Ganesh Placement Services (Sunil Khilnani) and sorted it under ' + $json.predictedCategory + '.\\nPlease reply AGREED to confirm our Placement Terms (30%) so we can schedule your interview.' } }) }}"
+      },
+      "id": "whatsapp-candidate-terms-auto",
+      "name": "WhatsApp Candidate Extracted-Number Auto-Terms",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, 420]
+    }
+  ],
+  "connections": {
+    "Candidate Resume Upload Webhook": {
+      "main": [[{ "node": "Load Open Vacancy Requirements from DB", "type": "main", "index": 0 }]]
+    },
+    "Load Open Vacancy Requirements from DB": {
+      "main": [[{ "node": "Gemini AI Resume Categorizer & Matcher", "type": "main", "index": 0 }]]
+    },
+    "Gemini AI Resume Categorizer & Matcher": {
+      "main": [[{ "node": "Save Categorized Candidate to DB", "type": "main", "index": 0 }]]
+    },
+    "Save Categorized Candidate to DB": {
+      "main": [
+        [
+          { "node": "WhatsApp Categorized Summary to Sunil Khilnani", "type": "main", "index": 0 },
+          { "node": "WhatsApp Candidate Extracted-Number Auto-Terms", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

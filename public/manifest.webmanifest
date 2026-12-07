@@ -1,0 +1,20 @@
+{
+  "name": "R Shree Ganesh Express Job — Placement Services",
+  "short_name": "RSG Express Job",
+  "description": "Local job placement & employer hiring portal led by Sunil Khilnani across Ulhasnagar, Ambernath, Kalyan, Bhiwandi & Badlapur.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0F172A",
+  "theme_color": "#2563EB",
+  "categories": ["business", "jobs", "productivity"],
+  "icons": [
+    {
+      "src": "/logo-mark.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
