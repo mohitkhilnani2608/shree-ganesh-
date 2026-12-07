@@ -32,6 +32,7 @@ export const JobsPage: React.FC = () => {
     ensureThreadForPeer,
     sendChatMessage,
     reportJob,
+    showWebsiteAlert,
   } = useApp();
 
   const [query, setQuery] = useState('');
@@ -47,7 +48,7 @@ export const JobsPage: React.FC = () => {
 
   // Message & Appointment Request State
   const [aptDate, setAptDate] = useState('2026-12-03');
-  const [aptTime, setAptTime] = useState('11:00 AM');
+  const [aptTime, setAptTime] = useState('10:30 AM');
   const [aptMode, setAptMode] = useState<Appointment['mode']>('Google Meet');
   const [aptNote, setAptNote] = useState(
     'Hi Sunil Khilnani sir, I want this vacancy for me — please review my profile and arrange an appointment.'
@@ -146,8 +147,15 @@ export const JobsPage: React.FC = () => {
       `Vacancy Inquiry for Sunil Khilnani: "${selectedVacancy.title}" at ${selectedVacancy.companyName}. Preferred slot: ${aptDate} at ${aptTime} (${aptMode}). Message: ${aptNote}`
     );
 
-    setBookingSuccess(
-      `Your message and appointment request for "${selectedVacancy.title}" have been delivered to Owner Sunil Khilnani (and logged for WhatsApp n8n relay)!`
+    const requestedTitle = selectedVacancy.title;
+    const requestedCompany = selectedVacancy.companyName;
+
+    setBookingSuccess(null);
+    setSelectedVacancy(null);
+    navigate('jobs');
+    showWebsiteAlert(
+      'Requested to Owner!',
+      `Your message and appointment request for "${requestedTitle}" (${requestedCompany}) has been sent to Owner Sunil Khilnani.`
     );
   };
 
