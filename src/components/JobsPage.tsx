@@ -16,6 +16,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { JOB_CATEGORIES, type Appointment, type JobCategory, type Vacancy } from '../types';
 import { VacancyBannerPreview } from './VacancyBannerPreview';
+import { ModalPortal } from './ModalPortal';
 
 const CATEGORIES: ('All' | JobCategory)[] = ['All', ...JOB_CATEGORIES];
 
@@ -410,7 +411,8 @@ export const JobsPage: React.FC = () => {
 
       {/* Message Sunil Khilnani & Appointment Booking Modal */}
       {selectedVacancy && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+        <ModalPortal>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs">
           <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
               <div>
@@ -559,11 +561,13 @@ export const JobsPage: React.FC = () => {
               </form>
             )}
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
       {/* Report Job Modal */}
       {reportTargetVacancy && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+        <ModalPortal>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
@@ -632,7 +636,8 @@ export const JobsPage: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
       </div>
     </div>

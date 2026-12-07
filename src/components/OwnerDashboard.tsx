@@ -66,6 +66,7 @@ import {
 } from '../types';
 import { VacancyBannerPreview } from './VacancyBannerPreview';
 import { ExcelImportModal } from './ExcelImportModal';
+import { ModalPortal } from './ModalPortal';
 import {
   WhatsAppComposerModal,
   type WhatsAppRecipientTarget,
@@ -3535,8 +3536,15 @@ export const OwnerDashboard: React.FC = () => {
 
       {/* Candidate Bio-Data & Resume Modal (Boss View) */}
       {inspectedParticipant && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-xs sm:p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl sm:p-6">
+        <ModalPortal>
+          <div
+            onClick={() => setInspectedParticipant(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 backdrop-blur-xs sm:p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl sm:p-6"
+            >
             <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-4">
               <div className="min-w-0">
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
@@ -3673,13 +3681,21 @@ export const OwnerDashboard: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
 
       {/* Uploaded Resume Full Reader Modal */}
       {inspectedResume && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+        <ModalPortal>
+          <div
+            onClick={() => setInspectedResume(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+            >
             <div className="flex items-start justify-between border-b border-slate-100 pb-4">
               <div>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-bold text-[#166534]">
@@ -3725,12 +3741,14 @@ export const OwnerDashboard: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
 
       {/* Owner Schedule Appointment Modal */}
       {aptModalParticipant && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+        <ModalPortal>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900">
@@ -3827,7 +3845,8 @@ export const OwnerDashboard: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
 
       {excelImportTarget && (
@@ -3843,7 +3862,8 @@ export const OwnerDashboard: React.FC = () => {
 
       {/* Applicants per Job Modal */}
       {applicantsModalVacancy && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+        <ModalPortal>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs">
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-start justify-between border-b border-slate-100 pb-4">
               <div>
@@ -3929,12 +3949,14 @@ export const OwnerDashboard: React.FC = () => {
               );
             })()}
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
 
       {/* Edit Vacancy Modal */}
       {editingVacancy && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+        <ModalPortal>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs">
           <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900">Edit Job Posting</h3>
@@ -4054,7 +4076,8 @@ export const OwnerDashboard: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
     </div>
   );

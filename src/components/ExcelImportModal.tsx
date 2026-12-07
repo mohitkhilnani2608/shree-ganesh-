@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Download, FileSpreadsheet, Upload, Users, Building2, X } from 'lucide-react';
 import { useApp, type NewClientInput } from '../context/AppContext';
+import { ModalPortal } from './ModalPortal';
 import type { Participant } from '../types';
 import {
   downloadSampleExcelTemplate,
@@ -77,7 +78,8 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({ initialTarge
   const rowCount = target === 'clients' ? parsedClients.length : parsedCandidates.length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+    <ModalPortal>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl">
         {/* Top Header */}
         <div className="flex items-start justify-between border-b border-slate-100 bg-[#0F172A] px-6 py-5 text-white">
@@ -260,6 +262,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({ initialTarge
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 };

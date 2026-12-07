@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { ModalPortal } from './ModalPortal';
 import type { JobCategory } from '../types';
 import {
   WHATSAPP_TEMPLATES,
@@ -142,7 +143,8 @@ export const WhatsAppComposerModal: React.FC<WhatsAppComposerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+    <ModalPortal>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
       <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl">
         {/* Header */}
         <div className="flex items-start justify-between bg-[#0F172A] px-6 py-5 text-white">
@@ -394,6 +396,7 @@ export const WhatsAppComposerModal: React.FC<WhatsAppComposerModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 };
