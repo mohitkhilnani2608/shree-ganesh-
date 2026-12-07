@@ -130,9 +130,26 @@ const PageRouter: React.FC = () => {
   useEffect(() => {
     const meta = PAGE_SEO[currentPage] || PAGE_SEO.home;
     document.title = meta.title;
-    const descTag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (descTag) {
-      descTag.content = meta.description;
+
+    const setMetaTag = (selector: string, content: string) => {
+      const el = document.querySelector<HTMLMetaElement>(selector);
+      if (el) el.content = content;
+    };
+
+    setMetaTag('meta[name="description"]', meta.description);
+    setMetaTag('meta[property="og:title"]', meta.title);
+    setMetaTag('meta[property="og:description"]', meta.description);
+    setMetaTag('meta[name="twitter:title"]', meta.title);
+    setMetaTag('meta[name="twitter:description"]', meta.description);
+
+    const canonicalUrl =
+      currentPage === 'home' ? 'https://rshreeganesh.in/' : `https://rshreeganesh.in/#${currentPage}`;
+    setMetaTag('meta[property="og:url"]', canonicalUrl);
+    setMetaTag('meta[name="twitter:url"]', canonicalUrl);
+
+    const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonicalLink) {
+      canonicalLink.href = canonicalUrl;
     }
   }, [currentPage]);
 

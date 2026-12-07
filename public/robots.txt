@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /owner-login
 Disallow: /owner-dashboard
+Disallow: /auth
 
-Sitemap: /sitemap.xml
+Sitemap: https://rshreeganesh.in/sitemap.xml
