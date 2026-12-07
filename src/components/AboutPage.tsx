@@ -189,19 +189,19 @@ export const AboutPage: React.FC = () => {
       <section className="relative overflow-hidden border-b border-white/15 bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#0F766E] text-white">
         <div className="animate-float-slow pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#3B82F6]/30 blur-3xl" />
         <div className="animate-float-reverse pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-[#14B8A6]/25 blur-3xl" />
-        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+        <div className="relative mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
           <ScrollReveal3D>
-            <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="grid items-center gap-7 lg:grid-cols-12 lg:gap-10">
               <div className="lg:col-span-7">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5EEAD4]/40 bg-[#0D9488]/25 px-3.5 py-1 text-xs font-semibold text-[#99F6E4] backdrop-blur-md">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5EEAD4]/40 bg-[#0D9488]/25 px-3 py-1 text-[11px] font-semibold text-[#99F6E4] backdrop-blur-md sm:px-3.5 sm:text-xs">
                   <Sparkles className="h-3.5 w-3.5" />
                   About R Shree Ganesh Placement Services
                 </span>
-                <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
+                <h1 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
                   Principled Local Staffing Built on{' '}
                   <span className="text-[#5EEAD4]">Personal Trust</span>.
                 </h1>
-                <p className="mt-4 text-base leading-relaxed text-slate-200">
+                <p className="mt-3 text-sm leading-relaxed text-slate-200 sm:mt-4 sm:text-base">
                   Founded and led by <strong className="text-white">Sunil Khilnani</strong>, R
                   Shree Ganesh Placement Services operates across{' '}
                   <strong className="text-[#99F6E4]">Ulhasnagar &amp; Ambernath branches</strong>
@@ -209,17 +209,17 @@ export const AboutPage: React.FC = () => {
                   offices with verified, dependable staff.
                 </p>
 
-                <div className="mt-7 flex flex-wrap gap-3">
+                <div className="mt-6 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:gap-3">
                   <a
                     href="#branches-maps"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-xs font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#1D4ED8]"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-xs font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#1D4ED8]"
                   >
                     <MapPin className="h-4 w-4" />
                     View Branches on Google Maps
                   </a>
                   <button
                     onClick={() => navigate('jobs')}
-                    className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-xs font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-xs font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20"
                   >
                     Browse Active Vacancies
                   </button>
@@ -229,7 +229,7 @@ export const AboutPage: React.FC = () => {
               {/* 3D Tilt Quick Metrics Card */}
               <div className="lg:col-span-5">
                 <TiltCard3D>
-                  <div className="rounded-3xl border border-white/20 bg-white/10 p-7 text-white shadow-2xl backdrop-blur-xl">
+                  <div className="rounded-3xl border border-white/20 bg-white/10 p-5 text-white shadow-2xl backdrop-blur-xl sm:p-7">
                     <div className="flex items-center gap-3">
                       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#2563EB] text-lg font-extrabold text-white">
                         SK
@@ -462,7 +462,7 @@ export const AboutPage: React.FC = () => {
                             </span>
                           </span>
                         </p>
-                        <p className="flex items-center gap-2">
+                        <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <Phone className="h-4 w-4 shrink-0 text-[#2563EB]" />
                           <span className="font-mono-num font-semibold text-[#0F172A]">
                             {branch.phone}
@@ -479,11 +479,11 @@ export const AboutPage: React.FC = () => {
                         </p>
                       </div>
 
-                      <div className="mt-4 flex flex-wrap gap-2">
+                      <div className="mt-4 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
                         <a
                           href={`tel:${branch.phone.replace(/\s+/g, '')}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 rounded-xl bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                          className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
                         >
                           <Phone className="h-3.5 w-3.5" /> Call
                         </a>
@@ -494,7 +494,7 @@ export const AboutPage: React.FC = () => {
                           target="_blank"
                           rel="noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 rounded-xl bg-[#DCFCE7] px-3 py-1.5 text-xs font-semibold text-[#166534] hover:bg-emerald-200/70"
+                          className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl bg-[#DCFCE7] px-3 py-1.5 text-xs font-semibold text-[#166534] hover:bg-emerald-200/70"
                         >
                           <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
                         </a>
@@ -503,9 +503,9 @@ export const AboutPage: React.FC = () => {
                           target="_blank"
                           rel="noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB]"
+                          className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB]"
                         >
-                          <Navigation className="h-3.5 w-3.5 text-[#2563EB]" /> Directions
+                          <Navigation className="h-3.5 w-3.5 text-[#2563EB]" /> Map
                         </a>
                       </div>
                     </div>
@@ -535,12 +535,12 @@ export const AboutPage: React.FC = () => {
                     </a>
                   </div>
 
-                  <div className="relative min-h-[380px] flex-1 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-slate-100">
+                  <div className="relative min-h-[260px] flex-1 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-slate-100 sm:min-h-[380px]">
                     <iframe
                       key={activeBranch.id}
                       title={`Google Map - ${activeBranch.name}`}
                       src={activeBranch.mapEmbedUrl}
-                      className="h-full min-h-[380px] w-full border-0"
+                      className="h-full min-h-[260px] w-full border-0 sm:min-h-[380px]"
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
                     />

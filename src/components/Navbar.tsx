@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Briefcase,
   Building2,
+  Home,
   LayoutDashboard,
   LogIn,
   LogOut,
@@ -310,5 +311,110 @@ export const Navbar: React.FC = () => {
         </div>
       )}
     </header>
+  );
+};
+
+export const MobileBottomNav: React.FC = () => {
+  const {
+    currentPage,
+    currentUser,
+    navigate,
+    setResumeUploadModalOpen,
+    setPendingUploadAfterAuth,
+  } = useApp();
+
+  const handleUploadClick = () => {
+    if (currentUser?.role === 'participant') {
+      setResumeUploadModalOpen(true);
+    } else {
+      setPendingUploadAfterAuth(true);
+      navigate('auth');
+    }
+  };
+
+  const accountTarget: AppPage =
+    currentUser?.role === 'owner'
+      ? 'owner-dashboard'
+      : currentUser?.role === 'participant'
+        ? 'participant-portal'
+        : currentUser?.role === 'client'
+          ? 'client-preview'
+          : 'auth';
+
+  const accountLabel =
+    currentUser?.role === 'owner'
+      ? 'Boss'
+      : currentUser?.role === 'participant'
+        ? 'Portal'
+        : currentUser
+          ? 'Desk'
+          : 'Sign In';
+
+  return (
+    <nav
+      aria-label="Mobile quick navigation"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur-md lg:hidden"
+    >
+      <div className="mx-auto grid max-w-md grid-cols-5">
+        <button
+          type="button"
+          onClick={() => navigate('home')}
+          className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold ${
+            currentPage === 'home' ? 'text-[#2563EB]' : 'text-slate-500'
+          }`}
+        >
+          <Home className="h-4 w-4" />
+          <span>Home</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('jobs')}
+          className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold ${
+            currentPage === 'jobs' ? 'text-[#2563EB]' : 'text-slate-500'
+          }`}
+        >
+          <Briefcase className="h-4 w-4" />
+          <span>Jobs</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleUploadClick}
+          className="flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold text-[#0F766E]"
+        >
+          <Upload className="h-4 w-4" />
+          <span>Upload CV</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('client-preview')}
+          className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold ${
+            currentPage === 'client-preview' ? 'text-[#2563EB]' : 'text-slate-500'
+          }`}
+        >
+          <Building2 className="h-4 w-4" />
+          <span>Post Job</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate(accountTarget)}
+          className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold ${
+            currentPage === accountTarget ? 'text-[#2563EB]' : 'text-slate-500'
+          }`}
+        >
+          {currentUser?.role === 'owner' ? (
+            <LayoutDashboard className="h-4 w-4" />
+          ) : currentUser ? (
+            <UserCheck className="h-4 w-4" />
+          ) : (
+            <LogIn className="h-4 w-4" />
+          )}
+          <span>{accountLabel}</span>
+        </button>
+      </div>
+    </nav>
   );
 };

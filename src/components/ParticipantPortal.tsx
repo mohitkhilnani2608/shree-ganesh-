@@ -278,27 +278,29 @@ export const ParticipantPortal: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs md:flex-row md:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6 md:flex-row md:items-center">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
               <ShieldCheck className="h-3.5 w-3.5" /> Candidate Portal
             </span>
-            <span className="font-mono-num text-xs text-slate-500">{currentUser.email}</span>
+            <span className="font-mono-num break-all text-xs text-slate-500 sm:break-normal">
+              {currentUser.email}
+            </span>
           </div>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">
+          <h1 className="mt-2 text-xl font-bold text-slate-900 sm:text-2xl">
             {existingProfile?.fullName || currentUser.name}
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-xs text-slate-600 sm:text-sm">
             {existingProfile
               ? `Target: ${existingProfile.desiredJobRole} • Status: ${existingProfile.status}`
               : 'Step 1: Fill in your personal data & resume to register in the database.'}
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {[
             {
               id: 'form' as const,
@@ -331,7 +333,7 @@ export const ParticipantPortal: React.FC = () => {
                 key={tab.id}
                 disabled={tab.disabled}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45 sm:px-4 ${
                   activeTab === tab.id
                     ? 'bg-[#2563EB] text-white shadow-xs'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -363,7 +365,7 @@ export const ParticipantPortal: React.FC = () => {
           <CandidateRoadmapSection variant="compact" />
           <form
             onSubmit={handleSurveySubmit}
-            className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8"
+            className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-8"
           >
           <div className="flex flex-col justify-between gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
             <div>

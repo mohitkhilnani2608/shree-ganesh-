@@ -98,14 +98,14 @@ export const ClientPreviewPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:pb-6 md:flex-row md:items-end">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0FDFA] px-3 py-1 text-xs font-semibold text-[#0F766E] ring-1 ring-[#99F6E4]">
             <Building2 className="h-3.5 w-3.5" /> Client Hiring Desk
           </span>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Submit a Client Vacancy Form
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
@@ -133,7 +133,7 @@ export const ClientPreviewPage: React.FC = () => {
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         <form
           onSubmit={handleSubmitOpening}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 lg:col-span-7"
+          className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-8 lg:col-span-7"
         >
           <h2 className="text-lg font-bold text-slate-900">Vacancy Requisition Details</h2>
           <p className="mt-1 text-xs text-slate-500">

@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { AlertTriangle, CheckCircle2, RefreshCw, X } from 'lucide-react';
 import { Footer } from './components/Footer';
 import { HomePage } from './components/HomePage';
-import { Navbar } from './components/Navbar';
+import { MobileBottomNav, Navbar } from './components/Navbar';
 import { AppProvider, useApp } from './context/AppContext';
 import type { AppPage } from './types';
 
@@ -235,6 +235,7 @@ export function App() {
           </main>
           <LazyResumeModalHost />
           <Footer />
+          <MobileBottomNav />
         </div>
       </AppProvider>
     </AppErrorBoundary>

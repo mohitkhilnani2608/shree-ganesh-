@@ -178,8 +178,8 @@ export const JobsPage: React.FC = () => {
       </div>
 
       {/* Filters */}
-      <div className="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-12">
-        <div className="relative lg:col-span-4">
+      <div className="mt-5 grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 sm:mt-6 sm:gap-3 sm:p-4 lg:grid-cols-12">
+        <div className="relative col-span-2 lg:col-span-4">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
@@ -190,7 +190,7 @@ export const JobsPage: React.FC = () => {
           />
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="col-span-1 lg:col-span-2">
           <div className="relative">
             <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <select
@@ -207,7 +207,7 @@ export const JobsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="col-span-1 lg:col-span-2">
           <select
             value={locationFilter}
             onChange={(e) => setLocationFilter(e.target.value)}
@@ -223,7 +223,7 @@ export const JobsPage: React.FC = () => {
           </select>
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="col-span-1 lg:col-span-2">
           <select
             value={employmentFilter}
             onChange={(e) =>
@@ -239,7 +239,7 @@ export const JobsPage: React.FC = () => {
           </select>
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="col-span-1 lg:col-span-2">
           <select
             value={salaryFilter}
             onChange={(e) =>
@@ -282,7 +282,7 @@ export const JobsPage: React.FC = () => {
             return (
               <div
                 key={vac.id}
-                className="flex flex-col justify-between rounded-2xl border border-white/80 border-t-4 border-t-[#2563EB] bg-white/95 p-6 shadow-md backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#2563EB]/50 hover:shadow-xl"
+                className="flex flex-col justify-between rounded-2xl border border-white/80 border-t-4 border-t-[#2563EB] bg-white/95 p-4 shadow-md backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#2563EB]/50 hover:shadow-xl sm:p-6"
               >
                 <div>
                   {/* Gemini Generated Vacancy Banner */}
@@ -333,8 +333,8 @@ export const JobsPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                  <div className="flex items-center gap-3 text-xs text-slate-500">
+                <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
                     <span className="flex items-center gap-1">
                       <MapPin className="h-3.5 w-3.5" /> {vac.location}
                     </span>
@@ -346,7 +346,7 @@ export const JobsPage: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
                     <button
                       type="button"
                       title="Report suspicious or inaccurate job"
@@ -355,7 +355,7 @@ export const JobsPage: React.FC = () => {
                         setReportReason('Suspicious / Fake Job');
                         setReportDetails('');
                       }}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-2 text-[11px] font-semibold text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                      className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl border border-slate-200 px-2.5 py-2 text-[11px] font-semibold text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
                     >
                       <Flag className="h-3.5 w-3.5" />
                       Report
@@ -366,7 +366,7 @@ export const JobsPage: React.FC = () => {
                       )}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                      className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
                       WhatsApp
@@ -376,7 +376,7 @@ export const JobsPage: React.FC = () => {
                         setSelectedVacancy(vac);
                         setBookingSuccess(null);
                       }}
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                      className={`col-span-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-colors sm:col-span-1 sm:min-h-[40px] ${
                         alreadyApplied
                           ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
                           : 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'

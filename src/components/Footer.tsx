@@ -91,8 +91,8 @@ export const Footer: React.FC = () => {
   return (
     <>
       <footer className="border-t border-[#E2E8F0] bg-[#0F172A] text-slate-300">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="grid gap-10 md:grid-cols-12">
+        <div className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 sm:pb-24 sm:pt-14 lg:px-8 lg:py-14">
+          <div className="grid gap-8 md:grid-cols-12 md:gap-10">
             {/* Brand & Credentials */}
             <div className="md:col-span-4">
               <div className="inline-flex items-center rounded-2xl bg-white px-4 py-2.5 shadow-md">
@@ -112,95 +112,96 @@ export const Footer: React.FC = () => {
               </div>
             </div>
 
-            {/* Access to Website Pages */}
-            <div className="md:col-span-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                Website Pages
-              </h4>
-              <ul className="mt-4 space-y-2.5 text-sm">
-                <li>
-                  <button
-                    onClick={() => navigate('home')}
-                    className="transition-colors hover:text-white"
-                  >
-                    Home
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigate('jobs')}
-                    className="transition-colors hover:text-white"
-                  >
-                    Find Jobs
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigate('client-preview')}
-                    className="transition-colors hover:text-white"
-                  >
-                    Post a Job (Clients)
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigate('about')}
-                    className="transition-colors hover:text-white"
-                  >
-                    About Us
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigate('auth')}
-                    className="transition-colors hover:text-white"
-                  >
-                    Candidate Sign In
-                  </button>
-                </li>
-              </ul>
-            </div>
+            {/* Access to Website Pages & Legal Side-by-Side on Mobile */}
+            <div className="grid grid-cols-2 gap-6 md:col-span-5 md:gap-8">
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Website Pages
+                </h4>
+                <ul className="mt-4 space-y-2.5 text-sm">
+                  <li>
+                    <button
+                      onClick={() => navigate('home')}
+                      className="transition-colors hover:text-white"
+                    >
+                      Home
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => navigate('jobs')}
+                      className="transition-colors hover:text-white"
+                    >
+                      Find Jobs
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => navigate('client-preview')}
+                      className="transition-colors hover:text-white"
+                    >
+                      Post a Job
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => navigate('about')}
+                      className="transition-colors hover:text-white"
+                    >
+                      About Us
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => navigate('auth')}
+                      className="transition-colors hover:text-white"
+                    >
+                      Sign In
+                    </button>
+                  </li>
+                </ul>
+              </div>
 
-            {/* Legal, Terms & Policies */}
-            <div className="md:col-span-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                Legal &amp; Terms
-              </h4>
-              <ul className="mt-4 space-y-2.5 text-sm">
-                <li>
-                  <button
-                    onClick={() => setOpenLegalDoc('terms')}
-                    className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
-                  >
-                    <FileCheck2 className="h-3.5 w-3.5 text-[#5EEAD4]" />
-                    Terms &amp; Conditions
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => setOpenLegalDoc('privacy')}
-                    className="transition-colors hover:text-white"
-                  >
-                    Privacy &amp; Data Policy
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => setOpenLegalDoc('candidate-policy')}
-                    className="transition-colors hover:text-white"
-                  >
-                    Candidate Code of Conduct
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => setOpenLegalDoc('employer-terms')}
-                    className="transition-colors hover:text-white"
-                  >
-                    Client Placement Guarantee
-                  </button>
-                </li>
-              </ul>
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Legal &amp; Terms
+                </h4>
+                <ul className="mt-4 space-y-2.5 text-sm">
+                  <li>
+                    <button
+                      onClick={() => setOpenLegalDoc('terms')}
+                      className="inline-flex items-center gap-1.5 text-left transition-colors hover:text-white"
+                    >
+                      <FileCheck2 className="h-3.5 w-3.5 shrink-0 text-[#5EEAD4]" />
+                      Terms &amp; Conditions
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => setOpenLegalDoc('privacy')}
+                      className="text-left transition-colors hover:text-white"
+                    >
+                      Privacy &amp; Data Policy
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => setOpenLegalDoc('candidate-policy')}
+                      className="text-left transition-colors hover:text-white"
+                    >
+                      Candidate Policy
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => setOpenLegalDoc('employer-terms')}
+                      className="text-left transition-colors hover:text-white"
+                    >
+                      Client Guarantee
+                    </button>
+                  </li>
+                </ul>
+              </div>
             </div>
 
             {/* Contact & Two Branches */}

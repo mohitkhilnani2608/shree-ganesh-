@@ -82,13 +82,13 @@ export const CandidateRoadmapSection: React.FC<CandidateRoadmapSectionProps> = (
           </span>
         </div>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="no-scrollbar -mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5">
           {STEPS.map((step) => {
             const Icon = step.icon;
             return (
               <div
                 key={step.num}
-                className="flex flex-col justify-between rounded-xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-md transition-all hover:bg-white/15"
+                className="flex w-[72vw] max-w-[240px] shrink-0 snap-start flex-col justify-between rounded-xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-md transition-all hover:bg-white/15 sm:w-auto sm:max-w-none"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -152,13 +152,17 @@ export const CandidateRoadmapSection: React.FC<CandidateRoadmapSectionProps> = (
           </div>
 
           {/* 5 Step Route Cards */}
-          <div className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+          <div className="no-scrollbar -mx-6 mt-6 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-6 pb-3 sm:-mx-10 sm:px-10 md:mx-0 md:mt-7 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-5">
             {STEPS.map((step, idx) => {
               const Icon = step.icon;
               return (
-                <ScrollReveal3D key={step.num} delayMs={idx * 70}>
+                <ScrollReveal3D
+                  key={step.num}
+                  delayMs={idx * 70}
+                  className="w-[78vw] max-w-[275px] shrink-0 snap-start md:w-auto md:max-w-none"
+                >
                   <TiltCard3D className="h-full">
-                    <div className="flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-all hover:border-[#2563EB]/40 hover:shadow-md">
+                    <div className="flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm transition-all hover:border-[#2563EB]/40 hover:shadow-md sm:p-5">
                       <div>
                         <div className="flex items-center justify-between gap-2">
                           <div

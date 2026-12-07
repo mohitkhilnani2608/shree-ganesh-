@@ -277,16 +277,16 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ACHIEVEMENTS & EXPERIENCE BAND */}
-      <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-b from-[#0F172A] via-[#131C36] to-[#0F172A] py-12 text-white">
+      <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-b from-[#0F172A] via-[#131C36] to-[#0F172A] py-8 text-white sm:py-12">
         <div className="animate-float-slow pointer-events-none absolute -left-24 top-0 h-64 w-64 rounded-full bg-[#2563EB]/20 blur-3xl" />
         <div className="animate-float-reverse pointer-events-none absolute -right-24 bottom-0 h-64 w-64 rounded-full bg-[#0D9488]/20 blur-3xl" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="flex flex-col justify-between gap-2.5 md:flex-row md:items-end md:gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#5EEAD4]">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#5EEAD4] sm:text-xs">
                 Achievements &amp; Proven Track Record
               </p>
-              <h2 className="mt-1 text-2xl font-bold sm:text-3xl">
+              <h2 className="mt-1 text-xl font-bold sm:text-3xl">
                 23+ Years of Trusted Placement Excellence
               </h2>
             </div>
@@ -297,44 +297,56 @@ export const HomePage: React.FC = () => {
             </p>
           </div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-3">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-              <Award className="h-6 w-6 text-[#5EEAD4]" />
-              <p className="font-mono-num mt-3 text-3xl font-extrabold text-white">
-                <AnimatedCounter target={23} suffix="+ Years" durationMs={1300} />
-              </p>
-              <p className="mt-1 text-xs font-semibold text-slate-200">
-                Proven Placement Experience
-              </p>
-              <p className="mt-1 text-[11px] text-slate-400">
-                Trusted mediation since 2003 across Maharashtra &amp; Pan-India
-              </p>
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-5">
+            <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 sm:block sm:p-6">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 sm:h-auto sm:w-auto sm:justify-start sm:bg-transparent">
+                <Award className="h-6 w-6 text-[#5EEAD4]" />
+              </div>
+              <div>
+                <p className="font-mono-num text-2xl font-extrabold text-white sm:mt-3 sm:text-3xl">
+                  <AnimatedCounter target={23} suffix="+ Years" durationMs={1300} />
+                </p>
+                <p className="mt-0.5 text-xs font-semibold text-slate-200 sm:mt-1">
+                  Proven Placement Experience
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-400">
+                  Trusted mediation since 2003 across Maharashtra &amp; Pan-India
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-              <UserCheck className="h-6 w-6 text-[#60A5FA]" />
-              <p className="font-mono-num mt-3 text-3xl font-extrabold text-white">
-                <AnimatedCounter target={5000} suffix="+" durationMs={1600} />
-              </p>
-              <p className="mt-1 text-xs font-semibold text-slate-200">
-                Successful Candidates Placed
-              </p>
-              <p className="mt-1 text-[11px] text-slate-400">
-                Counter staff, Tally accountants, CA assistants &amp; managers
-              </p>
+            <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 sm:block sm:p-6">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 sm:h-auto sm:w-auto sm:justify-start sm:bg-transparent">
+                <UserCheck className="h-6 w-6 text-[#60A5FA]" />
+              </div>
+              <div>
+                <p className="font-mono-num text-2xl font-extrabold text-white sm:mt-3 sm:text-3xl">
+                  <AnimatedCounter target={5000} suffix="+" durationMs={1600} />
+                </p>
+                <p className="mt-0.5 text-xs font-semibold text-slate-200 sm:mt-1">
+                  Successful Candidates Placed
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-400">
+                  Counter staff, Tally accountants, CA assistants &amp; managers
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-              <Building2 className="h-6 w-6 text-[#5EEAD4]" />
-              <p className="font-mono-num mt-3 text-3xl font-extrabold text-white">
-                <AnimatedCounter target={1000} suffix="+" durationMs={1450} />
-              </p>
-              <p className="mt-1 text-xs font-semibold text-slate-200">
-                Verified Hiring Clients
-              </p>
-              <p className="mt-1 text-[11px] text-slate-400">
-                Active mandates with {totalOpenSeats} live openings today
-              </p>
+            <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 sm:block sm:p-6">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 sm:h-auto sm:w-auto sm:justify-start sm:bg-transparent">
+                <Building2 className="h-6 w-6 text-[#5EEAD4]" />
+              </div>
+              <div>
+                <p className="font-mono-num text-2xl font-extrabold text-white sm:mt-3 sm:text-3xl">
+                  <AnimatedCounter target={1000} suffix="+" durationMs={1450} />
+                </p>
+                <p className="mt-0.5 text-xs font-semibold text-slate-200 sm:mt-1">
+                  Verified Hiring Clients
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-400">
+                  Active mandates with {totalOpenSeats} live openings today
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -364,7 +376,7 @@ export const HomePage: React.FC = () => {
             </div>
           </ScrollReveal3D>
 
-          <div className="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-6">
             {CATEGORIES.map((cat, idx) => {
               const Icon = CATEGORY_ICONS[cat];
               const seats = openVacancies
@@ -382,7 +394,7 @@ export const HomePage: React.FC = () => {
                         const el = document.getElementById('featured-opportunities');
                         if (el) el.scrollIntoView({ behavior: 'smooth' });
                       }}
-                      className={`group flex w-full flex-col items-start rounded-2xl border p-4 text-left backdrop-blur-md transition-all ${
+                      className={`group flex w-full flex-col items-start rounded-2xl border p-3.5 text-left backdrop-blur-md transition-all sm:p-4 ${
                         active
                           ? 'border-[#2563EB] bg-gradient-to-br from-[#2563EB] to-[#1E40AF] text-white shadow-lg shadow-blue-500/25'
                           : 'border-white/80 bg-white/85 shadow-sm hover:-translate-y-0.5 hover:border-[#2563EB]/50 hover:bg-white hover:shadow-md'
@@ -427,7 +439,7 @@ export const HomePage: React.FC = () => {
                 <p className="text-xs font-bold uppercase tracking-wider text-[#0F766E]">
                   Curated Openings
                 </p>
-                <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[#0F172A]">
+                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
                   Featured Opportunities
                 </h2>
                 <p className="mt-1.5 text-sm text-[#334155]">
@@ -464,7 +476,7 @@ export const HomePage: React.FC = () => {
           </ScrollReveal3D>
 
           {/* Category Pills */}
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="no-scrollbar -mx-4 mt-5 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-6 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             {['All', ...CATEGORIES].map((cat) => (
               <button
                 key={cat}
@@ -472,7 +484,7 @@ export const HomePage: React.FC = () => {
                   setSelectedCategory(cat);
                   setFeaturedIndex(0);
                 }}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold transition-all ${
                   selectedCategory === cat
                     ? 'bg-gradient-to-r from-[#2563EB] to-[#0D9488] text-[#FFFFFF] shadow-sm'
                     : 'border border-white/80 bg-white/85 text-[#334155] hover:border-[#2563EB]/50 hover:bg-white'
@@ -502,14 +514,14 @@ export const HomePage: React.FC = () => {
                 ref={featuredTrackRef}
                 onMouseEnter={() => setIsFeaturedPaused(true)}
                 onMouseLeave={() => setIsFeaturedPaused(false)}
-                className="mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 scroll-smooth"
+                className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 scroll-smooth sm:mx-0 sm:mt-8 sm:gap-5 sm:px-0"
               >
                 {featuredVacancies.map((vac, idx) => {
                   const isHighlighted = idx === featuredIndex % featuredVacancies.length;
                   return (
                     <div
                       key={vac.id}
-                      className={`flex w-[285px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-t-4 bg-white/95 p-5 backdrop-blur-md transition-all duration-500 min-[380px]:w-[315px] sm:w-[365px] sm:p-6 ${
+                      className={`flex w-[82vw] max-w-[330px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-t-4 bg-white/95 p-5 backdrop-blur-md transition-all duration-500 sm:w-[365px] sm:max-w-none sm:p-6 ${
                         isHighlighted
                           ? 'border-[#2563EB]/60 border-t-[#0D9488] shadow-xl shadow-blue-500/15 -translate-y-1'
                           : 'border-white/90 border-t-[#2563EB] shadow-md hover:-translate-y-1 hover:shadow-lg'
@@ -605,7 +617,7 @@ export const HomePage: React.FC = () => {
       </div>
 
       {/* TRANSPARENT BLOCKS REVIEWS SECTION */}
-      <section className="relative overflow-hidden border-t border-[#E2E8F0] bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#0F766E] py-16 text-white">
+      <section className="relative overflow-hidden border-t border-[#E2E8F0] bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#0F766E] py-10 text-white sm:py-16">
         {/* Decorative ambient glow orbs behind transparent glass blocks */}
         <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#2563EB]/30 blur-3xl" />
         <div className="pointer-events-none absolute -right-20 bottom-10 h-80 w-80 rounded-full bg-[#0D9488]/30 blur-3xl" />
@@ -632,7 +644,7 @@ export const HomePage: React.FC = () => {
                   key={tab}
                   type="button"
                   onClick={() => setReviewFilter(tab)}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`flex-1 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:flex-none sm:py-1.5 ${
                     reviewFilter === tab
                       ? 'bg-white text-[#0F172A] shadow-xs'
                       : 'text-slate-200 hover:bg-white/10'
@@ -644,14 +656,14 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Transparent Glassmorphic Review Blocks */}
-          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {/* Transparent Glassmorphic Review Blocks (Horizontal swipe on mobile, grid on desktop) */}
+          <div className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-3 md:mx-0 md:mt-8 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
             {PLACEMENT_REVIEWS.filter(
               (r) => reviewFilter === 'All' || r.reviewerType === reviewFilter
             ).map((rev) => (
               <div
                 key={rev.id}
-                className="flex flex-col justify-between rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-md transition-all hover:border-white/35 hover:bg-white/15"
+                className="flex w-[82vw] max-w-[320px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-md transition-all hover:border-white/35 hover:bg-white/15 md:w-auto md:max-w-none"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
