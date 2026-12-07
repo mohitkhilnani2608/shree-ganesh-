@@ -22,6 +22,8 @@ import {
   Building2,
   CalendarClock,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Database,
   Download,
@@ -146,6 +148,8 @@ export const OwnerDashboard: React.FC = () => {
   const [partQuery, setPartQuery] = useState('');
   const [partCatFilter, setPartCatFilter] = useState<'All' | JobCategory>('All');
   const [partStatusFilter, setPartStatusFilter] = useState<'All' | ParticipantStatus>('All');
+  const [dbPage, setDbPage] = useState(1);
+  const [showAllDbRows, setShowAllDbRows] = useState(false);
   const [inspectedParticipant, setInspectedParticipant] = useState<Participant | null>(null);
   const [inspectedResume, setInspectedResume] = useState<ResumeDatabaseEntry | null>(null);
   const [excelImportTarget, setExcelImportTarget] = useState<'clients' | 'candidates' | null>(
@@ -267,6 +271,88 @@ export const OwnerDashboard: React.FC = () => {
     };
   }, [participants, vacancies, appointments]);
 
+  const filteredParticipants = useMemo(() => {
+    const q = partQuery.trim().toLowerCase();
+    return participants.filter((p) => {
+      const matchesCat = partCatFilter === 'All' || p.category === partCatFilter;
+      const matchesStatus = partStatusFilter === 'All' || p.status === partStatusFilter;
+      if (!matchesCat || !matchesStatus) return false;
+      if (!q) return true;
+      return (
+        p.fullName.toLowerCase().includes(q) ||
+        p.email.toLowerCase().includes(q) ||
+        p.phone.toLowerCase().includes(q) ||
+        p.desiredJobRole.toLowerCase().includes(q) ||
+        p.fullAddress.toLowerCase().includes(q) ||
+        p.city.toLowerCase().includes(q) ||
+        p.skills.some((s) => s.toLowerCase().includes(q))
+      );
+    });
+  }, [participants, partCatFilter, partStatusFilter, partQuery]);
+
+  const filteredResumes = useMemo(() => {
+    const q = partQuery.trim().toLowerCase();
+    return resumes.filter((r) => {
+      const matchesCat = partCatFilter === 'All' || r.predictedCategory === partCatFilter;
+      if (!matchesCat) return false;
+      if (!q) return true;
+      return (
+        r.candidateName.toLowerCase().includes(q) ||
+        r.candidateEmail.toLowerCase().includes(q) ||
+        r.desiredJobInput.toLowerCase().includes(q) ||
+        r.predictedCategory.toLowerCase().includes(q) ||
+        r.rawText.toLowerCase().includes(q) ||
+        r.fileName.toLowerCase().includes(q)
+      );
+    });
+  }, [resumes, partCatFilter, partQuery]);
+
+  const filteredAccounts = useMemo(() => {
+    const q = partQuery.trim().toLowerCase();
+    if (!q) return candidateAccounts;
+    return candidateAccounts.filter(
+      (acc) =>
+        acc.fullName.toLowerCase().includes(q) ||
+        acc.email.toLowerCase().includes(q) ||
+        acc.phone.toLowerCase().includes(q)
+    );
+  }, [candidateAccounts, partQuery]);
+
+  const DB_PAGE_SIZE = 20;
+  const activeListCount =
+    dbSubTab === 'candidates'
+      ? filteredParticipants.length
+      : dbSubTab === 'resumes'
+        ? filteredResumes.length
+        : filteredAccounts.length;
+  const totalDbPages = Math.max(1, Math.ceil(activeListCount / DB_PAGE_SIZE));
+  const safeDbPage = Math.min(dbPage, totalDbPages);
+  const pageStartIdx = showAllDbRows ? 0 : (safeDbPage - 1) * DB_PAGE_SIZE;
+
+  const pagedParticipants = useMemo(
+    () =>
+      showAllDbRows
+        ? filteredParticipants
+        : filteredParticipants.slice(pageStartIdx, pageStartIdx + DB_PAGE_SIZE),
+    [filteredParticipants, pageStartIdx, showAllDbRows]
+  );
+
+  const pagedResumes = useMemo(
+    () =>
+      showAllDbRows
+        ? filteredResumes
+        : filteredResumes.slice(pageStartIdx, pageStartIdx + DB_PAGE_SIZE),
+    [filteredResumes, pageStartIdx, showAllDbRows]
+  );
+
+  const pagedAccounts = useMemo(
+    () =>
+      showAllDbRows
+        ? filteredAccounts
+        : filteredAccounts.slice(pageStartIdx, pageStartIdx + DB_PAGE_SIZE),
+    [filteredAccounts, pageStartIdx, showAllDbRows]
+  );
+
   if (!currentUser || currentUser.role !== 'owner') {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
@@ -291,46 +377,6 @@ export const OwnerDashboard: React.FC = () => {
       </div>
     );
   }
-
-  const filteredParticipants = participants.filter((p) => {
-    const matchesCat = partCatFilter === 'All' || p.category === partCatFilter;
-    const matchesStatus = partStatusFilter === 'All' || p.status === partStatusFilter;
-    const q = partQuery.trim().toLowerCase();
-    const matchesQuery =
-      !q ||
-      p.fullName.toLowerCase().includes(q) ||
-      p.email.toLowerCase().includes(q) ||
-      p.phone.toLowerCase().includes(q) ||
-      p.desiredJobRole.toLowerCase().includes(q) ||
-      p.fullAddress.toLowerCase().includes(q) ||
-      p.city.toLowerCase().includes(q) ||
-      p.skills.some((s) => s.toLowerCase().includes(q));
-    return matchesCat && matchesStatus && matchesQuery;
-  });
-
-  const filteredResumes = resumes.filter((r) => {
-    const matchesCat = partCatFilter === 'All' || r.predictedCategory === partCatFilter;
-    const q = partQuery.trim().toLowerCase();
-    const matchesQuery =
-      !q ||
-      r.candidateName.toLowerCase().includes(q) ||
-      r.candidateEmail.toLowerCase().includes(q) ||
-      r.desiredJobInput.toLowerCase().includes(q) ||
-      r.predictedCategory.toLowerCase().includes(q) ||
-      r.rawText.toLowerCase().includes(q) ||
-      r.fileName.toLowerCase().includes(q);
-    return matchesCat && matchesQuery;
-  });
-
-  const filteredAccounts = candidateAccounts.filter((acc) => {
-    const q = partQuery.trim().toLowerCase();
-    return (
-      !q ||
-      acc.fullName.toLowerCase().includes(q) ||
-      acc.email.toLowerCase().includes(q) ||
-      acc.phone.toLowerCase().includes(q)
-    );
-  });
 
   const toPhoneHref = (raw: string) => `tel:${raw.replace(/[^+\d]/g, '')}`;
   const toWhatsAppHref = (raw: string) => buildWhatsAppUrl(raw);
@@ -1620,7 +1666,10 @@ export const OwnerDashboard: React.FC = () => {
                   <button
                     key={sub.id}
                     type="button"
-                    onClick={() => setDbSubTab(sub.id)}
+                    onClick={() => {
+                      setDbSubTab(sub.id);
+                      setDbPage(1);
+                    }}
                     className={`rounded-xl px-4 py-2 text-xs font-bold transition-all ${
                       dbSubTab === sub.id
                         ? 'bg-[#0F172A] text-white shadow-xs'
@@ -1653,7 +1702,10 @@ export const OwnerDashboard: React.FC = () => {
                 <input
                   type="text"
                   value={partQuery}
-                  onChange={(e) => setPartQuery(e.target.value)}
+                  onChange={(e) => {
+                    setPartQuery(e.target.value);
+                    setDbPage(1);
+                  }}
                   placeholder="Type name, phone number, area/city, or job wanted (e.g. Tally, Jeans, Sales)..."
                   className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-2.5 pl-9 pr-3 text-sm focus:border-[#2563EB] focus:bg-white focus:outline-none"
                 />
@@ -1662,7 +1714,10 @@ export const OwnerDashboard: React.FC = () => {
               {dbSubTab !== 'logins' && (
                 <select
                   value={partCatFilter}
-                  onChange={(e) => setPartCatFilter(e.target.value as 'All' | JobCategory)}
+                  onChange={(e) => {
+                    setPartCatFilter(e.target.value as 'All' | JobCategory);
+                    setDbPage(1);
+                  }}
                   className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-sm font-medium text-slate-800"
                 >
                   <option value="All">All Job Types</option>
@@ -1677,9 +1732,10 @@ export const OwnerDashboard: React.FC = () => {
               {dbSubTab === 'candidates' && (
                 <select
                   value={partStatusFilter}
-                  onChange={(e) =>
-                    setPartStatusFilter(e.target.value as 'All' | ParticipantStatus)
-                  }
+                  onChange={(e) => {
+                    setPartStatusFilter(e.target.value as 'All' | ParticipantStatus);
+                    setDbPage(1);
+                  }}
                   className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-sm font-medium text-slate-800"
                 >
                   <option value="All">All Stages</option>
@@ -1693,73 +1749,200 @@ export const OwnerDashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* VIEW 1: ALL CANDIDATES IN SIMPLE FORMAT */}
+          {/* VIEW 1: ALL CANDIDATES — FAST PAGINATED MOBILE CARDS + DESKTOP TABLE */}
           {dbSubTab === 'candidates' && (
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-200 bg-[#F8FAFC] text-xs font-bold uppercase tracking-wider text-slate-600">
-                    <tr>
-                      <th className="px-4 py-3.5">Sr.</th>
-                      <th className="px-4 py-3.5">Name &amp; Phone</th>
-                      <th className="px-4 py-3.5">Area &amp; Education</th>
-                      <th className="px-4 py-3.5">Job Wanted</th>
-                      <th className="px-4 py-3.5">Work Exp &amp; Pay</th>
-                      <th className="px-4 py-3.5">Stage</th>
-                      <th className="px-4 py-3.5 text-right">Quick Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredParticipants.length === 0 ? (
-                      <tr>
-                        <td
-                          colSpan={7}
-                          className="px-4 py-10 text-center text-sm text-slate-500"
+            <div className="space-y-3">
+              {/* Mobile & Tablet Clean Bio-Data Cards (Zero Lag, No Horizontal Scroll Needed) */}
+              <div className="space-y-3 lg:hidden">
+                {pagedParticipants.length === 0 ? (
+                  <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                    No candidate matches your search. Click &ldquo;Clear All Filters&rdquo; above.
+                  </div>
+                ) : (
+                  pagedParticipants.map((p, index) => (
+                    <div
+                      key={`mob-${p.id}`}
+                      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono-num rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">
+                              #{pageStartIdx + index + 1}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setInspectedParticipant(p)}
+                              className="text-left text-base font-bold text-[#0F172A] hover:text-[#2563EB]"
+                            >
+                              {p.fullName}
+                            </button>
+                          </div>
+                          <p className="mt-0.5 text-xs font-bold text-[#2563EB]">
+                            {p.desiredJobRole} • {p.category}
+                          </p>
+                          <p className="font-mono-num mt-0.5 text-xs text-slate-600">{p.phone}</p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setInspectedParticipant(p)}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#2563EB] px-3 py-2 text-xs font-bold text-white shadow-xs active:scale-95"
                         >
-                          No candidate matches your search. Click &ldquo;Clear All Filters&rdquo;
-                          above to see everyone.
-                        </td>
+                          <Eye className="h-3.5 w-3.5" />
+                          Bio-Data
+                        </button>
+                      </div>
+
+                      <div className="mt-2.5 grid grid-cols-2 gap-2 rounded-xl bg-[#F8FAFC] p-2.5 text-[11px] text-slate-700">
+                        <div>
+                          <span className="font-semibold text-slate-500">Area: </span>
+                          {p.city}
+                        </div>
+                        <div>
+                          <span className="font-semibold text-slate-500">Exp: </span>
+                          {p.experienceYears} yrs • ₹{p.expectedSalaryLPA}L
+                        </div>
+                        <div className="col-span-2 truncate">
+                          <span className="font-semibold text-slate-500">Edu / Address: </span>
+                          {p.education} — {p.fullAddress}
+                        </div>
+                        <div className="col-span-2 line-clamp-2 text-slate-600">
+                          <span className="font-semibold text-slate-500">CV Summary: </span>
+                          {p.resume.summaryText}
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {hasDialablePhone(p.phone) && (
+                            <>
+                              <a
+                                href={toPhoneHref(p.phone)}
+                                className="inline-flex items-center gap-1 rounded-lg bg-[#EFF6FF] px-2.5 py-1.5 text-[11px] font-bold text-[#2563EB]"
+                              >
+                                <Phone className="h-3 w-3" /> Call
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => openWhatsAppForParticipant(p)}
+                                className="inline-flex items-center gap-1 rounded-lg bg-[#16A34A] px-2.5 py-1.5 text-[11px] font-bold text-white"
+                              >
+                                WhatsApp
+                              </button>
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setAptModalParticipant(p)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-teal-50 px-2.5 py-1.5 text-[11px] font-bold text-teal-700"
+                          >
+                            <CalendarClock className="h-3 w-3" /> Slot
+                          </button>
+                        </div>
+
+                        <select
+                          aria-label="Update candidate status"
+                          value={p.status}
+                          onChange={(e) =>
+                            updateParticipantStatus(p.id, e.target.value as ParticipantStatus)
+                          }
+                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800"
+                        >
+                          <option value="New Survey">New Inquiry</option>
+                          <option value="Screened">Checked</option>
+                          <option value="Shortlisted">Shortlisted</option>
+                          <option value="Interview Scheduled">Interview Fixed</option>
+                          <option value="Placed">Job Placed</option>
+                        </select>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Desktop Table View (Paginated for Instant Performance) */}
+              <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs lg:block">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-slate-200 bg-[#F8FAFC] text-xs font-bold uppercase tracking-wider text-slate-600">
+                      <tr>
+                        <th className="px-4 py-3.5">Sr.</th>
+                        <th className="px-4 py-3.5">Name, Bio-Data &amp; Phone</th>
+                        <th className="px-4 py-3.5">Area &amp; Education</th>
+                        <th className="px-4 py-3.5">Job Wanted</th>
+                        <th className="px-4 py-3.5">Work Exp &amp; Pay</th>
+                        <th className="px-4 py-3.5">Stage</th>
+                        <th className="px-4 py-3.5 text-right">Quick Actions</th>
                       </tr>
-                    ) : (
-                      filteredParticipants.map((p, index) => (
-                        <tr key={p.id} className="hover:bg-slate-50/70">
-                          <td className="font-mono-num px-4 py-3.5 text-xs font-bold text-slate-400">
-                            {index + 1}
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {pagedParticipants.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={7}
+                            className="px-4 py-10 text-center text-sm text-slate-500"
+                          >
+                            No candidate matches your search. Click &ldquo;Clear All Filters&rdquo;
+                            above to see everyone.
                           </td>
-                          <td className="px-4 py-3.5">
-                            <div className="font-bold text-slate-900">{p.fullName}</div>
-                            <div className="font-mono-num text-xs text-slate-600">{p.phone}</div>
-                            {!p.email.endsWith('@rsg.local') && (
-                              <div className="text-[11px] text-slate-500">{p.email}</div>
-                            )}
-                            {hasDialablePhone(p.phone) && (
+                        </tr>
+                      ) : (
+                        pagedParticipants.map((p, index) => (
+                          <tr key={p.id} className="hover:bg-slate-50/70">
+                            <td className="font-mono-num px-4 py-3.5 text-xs font-bold text-slate-400">
+                              {pageStartIdx + index + 1}
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <button
+                                type="button"
+                                onClick={() => setInspectedParticipant(p)}
+                                className="text-left font-bold text-slate-900 hover:text-[#2563EB] hover:underline"
+                              >
+                                {p.fullName}
+                              </button>
+                              <div className="font-mono-num text-xs text-slate-600">{p.phone}</div>
+                              {!p.email.endsWith('@rsg.local') && (
+                                <div className="text-[11px] text-slate-500">{p.email}</div>
+                              )}
                               <div className="mt-1.5 flex flex-wrap gap-1.5">
-                                <a
-                                  href={toPhoneHref(p.phone)}
-                                  className="inline-flex items-center gap-1 rounded-lg bg-[#EFF6FF] px-2 py-1 text-[11px] font-bold text-[#2563EB] hover:bg-blue-100"
-                                >
-                                  <Phone className="h-3 w-3" />
-                                  Call
-                                </a>
                                 <button
                                   type="button"
-                                  onClick={() => openWhatsAppForParticipant(p)}
-                                  title="Open WhatsApp directly with pre-filled message"
-                                  className="inline-flex items-center gap-1 rounded-lg bg-[#16A34A] px-2 py-1 text-[11px] font-bold text-white hover:bg-[#15803D]"
+                                  onClick={() => setInspectedParticipant(p)}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-[#0F172A] px-2 py-1 text-[11px] font-bold text-white hover:bg-[#2563EB]"
                                 >
-                                  WhatsApp
+                                  <Eye className="h-3 w-3" />
+                                  Bio-Data
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => openWhatsAppForParticipant(p, true)}
-                                  title="Edit or pick custom WhatsApp message"
-                                  className="inline-flex items-center gap-1 rounded-lg bg-[#DCFCE7] px-2 py-1 text-[10px] font-bold text-[#166534] hover:bg-emerald-200/70"
-                                >
-                                  Edit Msg
-                                </button>
+                                {hasDialablePhone(p.phone) && (
+                                  <>
+                                    <a
+                                      href={toPhoneHref(p.phone)}
+                                      className="inline-flex items-center gap-1 rounded-lg bg-[#EFF6FF] px-2 py-1 text-[11px] font-bold text-[#2563EB] hover:bg-blue-100"
+                                    >
+                                      <Phone className="h-3 w-3" />
+                                      Call
+                                    </a>
+                                    <button
+                                      type="button"
+                                      onClick={() => openWhatsAppForParticipant(p)}
+                                      title="Open WhatsApp directly with pre-filled message"
+                                      className="inline-flex items-center gap-1 rounded-lg bg-[#16A34A] px-2 py-1 text-[11px] font-bold text-white hover:bg-[#15803D]"
+                                    >
+                                      WhatsApp
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => openWhatsAppForParticipant(p, true)}
+                                      title="Edit or pick custom WhatsApp message"
+                                      className="inline-flex items-center gap-1 rounded-lg bg-[#DCFCE7] px-2 py-1 text-[10px] font-bold text-[#166534] hover:bg-emerald-200/70"
+                                    >
+                                      Edit Msg
+                                    </button>
+                                  </>
+                                )}
                               </div>
-                            )}
-                          </td>
+                            </td>
                           <td className="px-4 py-3.5 text-xs">
                             <div className="font-bold text-slate-900">{p.city}</div>
                             <div className="mt-0.5 max-w-[210px] text-slate-600">
@@ -1860,28 +2043,100 @@ export const OwnerDashboard: React.FC = () => {
                         </tr>
                       ))
                     )}
-                  </tbody>
-                </table>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}
 
-          {/* VIEW 2: UPLOADED RESUMES FOLDER */}
+          {/* VIEW 2: UPLOADED RESUMES FOLDER (FAST PAGINATION + MOBILE CARDS) */}
           {dbSubTab === 'resumes' && (
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-              <div className="flex items-center justify-between border-b border-slate-200 bg-[#F8FAFC] px-5 py-3.5">
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900">
-                    Uploaded Candidate Resumes ({filteredResumes.length})
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Every resume uploaded on the website is saved here and grouped by job type
-                    automatically.
-                  </p>
-                </div>
+            <div className="space-y-3">
+              {/* Mobile Resume Cards */}
+              <div className="space-y-3 lg:hidden">
+                {pagedResumes.length === 0 ? (
+                  <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                    No uploaded resumes match your search.
+                  </div>
+                ) : (
+                  pagedResumes.map((res, idx) => (
+                    <div
+                      key={`mob-res-${res.id}`}
+                      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono-num rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">
+                              #{pageStartIdx + idx + 1}
+                            </span>
+                            <p className="truncate text-sm font-bold text-slate-900">
+                              {res.candidateName}
+                            </p>
+                          </div>
+                          <p className="mt-0.5 text-xs font-semibold text-[#2563EB]">
+                            {res.desiredJobInput}
+                          </p>
+                          <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                            {res.fileName} • {res.fileSizeKB} KB
+                          </p>
+                        </div>
+                        <span className="shrink-0 rounded-full bg-[#DCFCE7] px-2.5 py-1 text-[10px] font-bold text-[#166534]">
+                          {res.predictedCategory}
+                        </span>
+                      </div>
+
+                      <p className="mt-2.5 line-clamp-3 rounded-xl bg-[#F8FAFC] p-2.5 text-xs leading-relaxed text-slate-700">
+                        {res.rawText}
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openWhatsAppForResume(res)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#16A34A] px-2.5 py-1.5 text-xs font-bold text-white"
+                          >
+                            WhatsApp
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openWhatsAppForResume(res, true)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#DCFCE7] px-2.5 py-1.5 text-[11px] font-bold text-[#166534]"
+                          >
+                            Edit
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setInspectedResume(res)}
+                          className="inline-flex items-center gap-1 rounded-xl bg-[#2563EB] px-3 py-1.5 text-xs font-bold text-white"
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          Read Full Bio-Data
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+
+              {/* Desktop Resume Table */}
+              <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs lg:block">
+                <div className="flex items-center justify-between border-b border-slate-200 bg-[#F8FAFC] px-5 py-3.5">
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900">
+                      Uploaded Candidate Resumes ({filteredResumes.length})
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Every resume uploaded on the website is saved here and grouped by job type
+                      automatically.
+                    </p>
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
                   <thead className="border-b border-slate-200 bg-slate-50 font-bold uppercase tracking-wider text-slate-600">
                     <tr>
                       <th className="px-4 py-3">Sr.</th>
@@ -1894,17 +2149,17 @@ export const OwnerDashboard: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {filteredResumes.length === 0 ? (
+                    {pagedResumes.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-500">
                           No uploaded resumes match your search.
                         </td>
                       </tr>
                     ) : (
-                      filteredResumes.map((res, idx) => (
+                      pagedResumes.map((res, idx) => (
                         <tr key={res.id} className="hover:bg-slate-50/70">
                           <td className="font-mono-num px-4 py-3 font-bold text-slate-400">
-                            {idx + 1}
+                            {pageStartIdx + idx + 1}
                           </td>
                           <td className="px-4 py-3">
                             <div className="text-sm font-bold text-slate-900">
@@ -1961,8 +2216,9 @@ export const OwnerDashboard: React.FC = () => {
                         </tr>
                       ))
                     )}
-                  </tbody>
-                </table>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}
@@ -1995,10 +2251,10 @@ export const OwnerDashboard: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {filteredAccounts.map((acc, idx) => (
+                    {pagedAccounts.map((acc, idx) => (
                       <tr key={acc.id} className="hover:bg-slate-50/70">
                         <td className="font-mono-num px-4 py-3 font-bold text-slate-400">
-                          {idx + 1}
+                          {pageStartIdx + idx + 1}
                         </td>
                         <td className="px-4 py-3 text-sm font-bold text-slate-900">
                           {acc.fullName}
@@ -2036,6 +2292,57 @@ export const OwnerDashboard: React.FC = () => {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            </div>
+          )}
+
+          {/* Fast Pagination Controls for Full Database */}
+          {activeListCount > DB_PAGE_SIZE && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
+              <p className="text-xs font-medium text-slate-600">
+                Showing{' '}
+                <strong className="text-slate-900">
+                  {pageStartIdx + 1}–{showAllDbRows ? activeListCount : Math.min(pageStartIdx + DB_PAGE_SIZE, activeListCount)}
+                </strong>{' '}
+                of <strong className="text-slate-900">{activeListCount}</strong> records
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {!showAllDbRows && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={safeDbPage <= 1}
+                      onClick={() => setDbPage((p) => Math.max(1, p - 1))}
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                      Prev
+                    </button>
+                    <span className="font-mono-num px-2 text-xs font-bold text-slate-700">
+                      Page {safeDbPage} / {totalDbPages}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={safeDbPage >= totalDbPages}
+                      onClick={() => setDbPage((p) => Math.min(totalDbPages, p + 1))}
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                    >
+                      Next
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAllDbRows((v) => !v);
+                    setDbPage(1);
+                  }}
+                  className="rounded-xl border border-[#2563EB]/30 bg-[#EFF6FF] px-3 py-1.5 text-xs font-bold text-[#2563EB] hover:bg-blue-100"
+                >
+                  {showAllDbRows ? 'Fast 20 / Page' : `Load All (${activeListCount})`}
+                </button>
               </div>
             </div>
           )}
@@ -3228,17 +3535,17 @@ export const OwnerDashboard: React.FC = () => {
 
       {/* Candidate Bio-Data & Resume Modal (Boss View) */}
       {inspectedParticipant && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between border-b border-slate-100 pb-4">
-              <div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-xs sm:p-4">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl sm:p-6">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-4">
+              <div className="min-w-0">
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
                   Candidate Bio-Data &amp; Resume
                 </span>
-                <h3 className="mt-1.5 text-xl font-bold text-slate-900">
+                <h3 className="mt-1.5 text-lg font-bold text-slate-900 sm:text-xl">
                   {inspectedParticipant.fullName}
                 </h3>
-                <p className="font-mono-num text-xs text-slate-500">
+                <p className="font-mono-num mt-0.5 break-all text-xs text-slate-500 sm:break-normal">
                   Phone: {inspectedParticipant.phone} • WhatsApp:{' '}
                   {inspectedParticipant.whatsappNumber} • {inspectedParticipant.email}
                 </p>
@@ -3255,32 +3562,33 @@ export const OwnerDashboard: React.FC = () => {
                     onClick={() => openWhatsAppForParticipant(inspectedParticipant)}
                     className="inline-flex items-center gap-1.5 rounded-lg bg-[#DCFCE7] px-3 py-1.5 text-xs font-bold text-[#166534] hover:bg-emerald-200/70"
                   >
-                    WhatsApp Candidate (Templates)
+                    WhatsApp Candidate
                   </button>
                 </div>
               </div>
               <button
                 onClick={() => setInspectedParticipant(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
+                className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mt-5 grid gap-4 text-xs sm:grid-cols-2">
+            <div className="mt-4 grid gap-3 text-xs sm:mt-5 sm:grid-cols-2 sm:gap-4">
               <div className="rounded-xl bg-[#F8FAFC] p-3.5">
-                <p className="font-semibold text-slate-500">Full Home Address</p>
+                <p className="font-semibold text-slate-500">City &amp; Full Home Address</p>
                 <p className="mt-1 text-sm font-semibold text-slate-900">
-                  {inspectedParticipant.fullAddress}
+                  {inspectedParticipant.city} — {inspectedParticipant.fullAddress}
                 </p>
               </div>
               <div className="rounded-xl bg-[#F8FAFC] p-3.5">
-                <p className="font-semibold text-slate-500">Job Wanted</p>
+                <p className="font-semibold text-slate-500">Job Wanted &amp; Work Mode</p>
                 <p className="mt-1 text-sm font-bold text-slate-900">
                   {inspectedParticipant.desiredJobRole}
                 </p>
                 <p className="mt-0.5 text-[11px] font-medium text-[#2563EB]">
-                  {inspectedParticipant.category}
+                  {inspectedParticipant.category} • {inspectedParticipant.workModePreference}
+                  {inspectedParticipant.currentRole ? ` • Current: ${inspectedParticipant.currentRole}` : ''}
                 </p>
               </div>
               <div className="rounded-xl bg-[#F8FAFC] p-3.5">
@@ -3303,6 +3611,22 @@ export const OwnerDashboard: React.FC = () => {
               </div>
             </div>
 
+            {inspectedParticipant.skills.length > 0 && (
+              <div className="mt-4">
+                <p className="text-xs font-semibold text-slate-700">Key Skills</p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {inspectedParticipant.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="mt-4">
               <p className="text-xs font-semibold text-slate-700">Note from Candidate</p>
               <p className="mt-1 rounded-xl border border-slate-200 p-3 text-xs leading-relaxed text-slate-700">
@@ -3311,9 +3635,9 @@ export const OwnerDashboard: React.FC = () => {
             </div>
 
             <div className="mt-4 rounded-xl border border-[#2563EB]/20 bg-[#2563EB]/5 p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-xs font-bold text-[#2563EB]">
-                  <FileText className="h-4 w-4" />
+                  <FileText className="h-4 w-4 shrink-0" />
                   {inspectedParticipant.resume.fileName} (
                   {inspectedParticipant.resume.fileSizeKB} KB)
                 </span>
@@ -3326,16 +3650,16 @@ export const OwnerDashboard: React.FC = () => {
               </p>
             </div>
 
-            <div className="mt-5 flex justify-end gap-2">
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:justify-end">
               <button
                 onClick={() => {
                   const p = inspectedParticipant;
                   setInspectedParticipant(null);
                   setAptModalParticipant(p);
                 }}
-                className="rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white"
+                className="min-h-[42px] rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white sm:px-4"
               >
-                Fix Interview / Office Visit
+                Fix Interview
               </button>
               <button
                 onClick={() => {
@@ -3343,9 +3667,9 @@ export const OwnerDashboard: React.FC = () => {
                   setInspectedParticipant(null);
                   handleOpenChatWithParticipant(p);
                 }}
-                className="rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white"
+                className="min-h-[42px] rounded-xl bg-[#2563EB] px-3 py-2 text-xs font-semibold text-white sm:px-4"
               >
-                Message Candidate
+                Message
               </button>
             </div>
           </div>
