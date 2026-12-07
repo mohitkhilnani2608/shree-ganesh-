@@ -64,7 +64,7 @@ export const HomePage: React.FC = () => {
       id: 'slide-1',
       shortLabel: 'Jeans & Garment Market',
       image: '/banners/hero-jeans-showroom.jpg',
-      mobileImage: '/banners/mobile-jeans-showroom.jpg',
+      mobileImage: '/banners/mobile-jeans-showroom.jpg?v=3',
       badge: 'R Shree Ganesh Placement Services • 23+ Years Experience',
       title: 'Staffing for Wholesale & Retail Jeans Market',
       subtitle:
@@ -82,7 +82,7 @@ export const HomePage: React.FC = () => {
       id: 'slide-2',
       shortLabel: 'Accountants & GST Staff',
       image: '/banners/hero-ca-accounts.jpg',
-      mobileImage: '/banners/mobile-ca-accounts.jpg',
+      mobileImage: '/banners/mobile-ca-accounts.jpg?v=3',
       badge: 'CA Firms, Traders & Commercial Offices',
       title: 'Chartered Accountants, Tally Prime & GST Specialists',
       subtitle:
@@ -100,7 +100,7 @@ export const HomePage: React.FC = () => {
       id: 'slide-3',
       shortLabel: 'Supervisors, Telecallers & Helpers',
       image: '/banners/hero-mediation-desk.jpg',
-      mobileImage: '/banners/mobile-mediation-desk.jpg',
+      mobileImage: '/banners/mobile-mediation-desk.jpg?v=3',
       badge: 'Ulhasnagar & Ambernath Offices • Direct Owner Mediation',
       title: 'Supervisors, Receptionists, Telecallers & Helpers',
       subtitle:
