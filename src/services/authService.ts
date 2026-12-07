@@ -1,6 +1,4 @@
-import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
-import { GoogleAuthProvider, getAuth, signInWithPopup } from 'firebase/auth';
-import { doc, getFirestore, setDoc } from 'firebase/firestore';
+import type { FirebaseApp } from 'firebase/app';
 
 export interface AuthSetupStatus {
   firebaseReady: boolean;
@@ -63,13 +61,21 @@ function getFirebaseEnvConfig() {
   };
 }
 
-function getFirebaseAuthInstance() {
+async function getOrCreateFirebaseApp(): Promise<FirebaseApp | null> {
   const cfg = getFirebaseEnvConfig();
   if (!cfg) return null;
   if (!cachedFirebaseApp) {
+    const { getApps, initializeApp } = await import('firebase/app');
     cachedFirebaseApp = getApps().length > 0 ? getApps()[0] : initializeApp(cfg);
   }
-  return getAuth(cachedFirebaseApp);
+  return cachedFirebaseApp;
+}
+
+async function getFirebaseAuthInstance() {
+  const app = await getOrCreateFirebaseApp();
+  if (!app) return null;
+  const { getAuth, GoogleAuthProvider, signInWithPopup } = await import('firebase/auth');
+  return { auth: getAuth(app), GoogleAuthProvider, signInWithPopup };
 }
 
 function getGoogleClientId(): string {
@@ -133,12 +139,12 @@ function formatGoogleFirebaseError(err: unknown): string {
 }
 
 export async function signInWithRealGoogleOAuth(): Promise<GoogleOAuthResult> {
-  const auth = getFirebaseAuthInstance();
-  if (auth) {
+  const firebaseAuth = await getFirebaseAuthInstance();
+  if (firebaseAuth) {
     try {
-      const provider = new GoogleAuthProvider();
+      const provider = new firebaseAuth.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
-      const cred = await signInWithPopup(auth, provider);
+      const cred = await firebaseAuth.signInWithPopup(firebaseAuth.auth, provider);
       const email = cred.user.email?.trim().toLowerCase() || '';
       const name = cred.user.displayName?.trim() || email.split('@')[0] || 'Google User';
       if (!email) {
@@ -258,12 +264,10 @@ export async function syncLoginToFirestore(record: {
   lastLoginAt: string;
 }): Promise<void> {
   try {
-    const cfg = getFirebaseEnvConfig();
-    if (!cfg) return;
-    if (!cachedFirebaseApp) {
-      cachedFirebaseApp = getApps().length > 0 ? getApps()[0] : initializeApp(cfg);
-    }
-    const db = getFirestore(cachedFirebaseApp);
+    const app = await getOrCreateFirebaseApp();
+    if (!app) return;
+    const { doc, getFirestore, setDoc } = await import('firebase/firestore');
+    const db = getFirestore(app);
     const safeDocId = record.email.toLowerCase().replace(/[^a-z0-9._-]/g, '_');
     await setDoc(
       doc(db, 'candidate_accounts', safeDocId),

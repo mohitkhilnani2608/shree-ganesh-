@@ -248,24 +248,24 @@ export const AboutPage: React.FC = () => {
                       identity.&rdquo;
                     </blockquote>
 
-                    <div className="mt-6 grid grid-cols-3 gap-3 text-center">
-                      <div className="rounded-xl bg-white/10 p-3">
-                        <p className="font-mono-num text-xl font-bold text-[#5EEAD4]">
+                    <div className="mt-6 grid grid-cols-3 gap-2 text-center sm:gap-3">
+                      <div className="rounded-xl bg-white/10 p-2.5 sm:p-3">
+                        <p className="font-mono-num text-base font-bold text-[#5EEAD4] sm:text-xl">
                           <AnimatedCounter target={23} suffix="+ Yrs" durationMs={1300} />
                         </p>
-                        <p className="text-[11px] text-slate-300">Experience</p>
+                        <p className="text-[10px] text-slate-300 sm:text-[11px]">Experience</p>
                       </div>
-                      <div className="rounded-xl bg-white/10 p-3">
-                        <p className="font-mono-num text-xl font-bold text-white">
+                      <div className="rounded-xl bg-white/10 p-2.5 sm:p-3">
+                        <p className="font-mono-num text-base font-bold text-white sm:text-xl">
                           <AnimatedCounter target={5000} suffix="+" durationMs={1600} />
                         </p>
-                        <p className="text-[11px] text-slate-300">Candidates</p>
+                        <p className="text-[10px] text-slate-300 sm:text-[11px]">Candidates</p>
                       </div>
-                      <div className="rounded-xl bg-white/10 p-3">
-                        <p className="font-mono-num text-xl font-bold text-[#5EEAD4]">
+                      <div className="rounded-xl bg-white/10 p-2.5 sm:p-3">
+                        <p className="font-mono-num text-base font-bold text-[#5EEAD4] sm:text-xl">
                           <AnimatedCounter target={1000} suffix="+" durationMs={1450} />
                         </p>
-                        <p className="text-[11px] text-slate-300">Clients</p>
+                        <p className="text-[10px] text-slate-300 sm:text-[11px]">Clients</p>
                       </div>
                     </div>
                   </div>

@@ -200,14 +200,22 @@ export const Navbar: React.FC = () => {
           )}
         </div>
 
-        {/* Mobile / Tablet menu toggle */}
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="rounded-lg p-2 text-[#475569] hover:bg-[#F8FAFC] lg:hidden"
-          aria-label="Toggle Menu"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Mobile / Tablet quick action & menu toggle */}
+        <div className="flex items-center gap-1.5 lg:hidden">
+          <button
+            onClick={() => handleNav('jobs')}
+            className="hidden min-h-[40px] items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-[#0F172A] min-[380px]:inline-flex"
+          >
+            Jobs
+          </button>
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="flex h-11 w-11 items-center justify-center rounded-xl text-[#475569] hover:bg-[#F8FAFC]"
+            aria-label="Toggle Menu"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile / Tablet Dropdown */}

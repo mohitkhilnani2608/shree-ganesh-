@@ -1,4 +1,3 @@
-import * as XLSX from 'xlsx';
 import type { NewClientInput } from '../context/AppContext';
 import type { ClassificationPrediction } from '../ml/resumeClassifier';
 import { JOB_CATEGORIES, type JobCategory, type Participant, type ParticipantStatus } from '../types';
@@ -79,6 +78,7 @@ function resolveCategory(
 }
 
 async function readSpreadsheetRows(file: File): Promise<Record<string, unknown>[]> {
+  const XLSX = await import('xlsx');
   const buffer = await file.arrayBuffer();
   const workbook = XLSX.read(buffer, { type: 'array' });
   const allRows: Record<string, unknown>[] = [];
@@ -264,7 +264,8 @@ export async function parseCandidatesExcelFile(
   return parsed;
 }
 
-export function downloadSampleExcelTemplate(kind: 'clients' | 'candidates'): void {
+export async function downloadSampleExcelTemplate(kind: 'clients' | 'candidates'): Promise<void> {
+  const XLSX = await import('xlsx');
   const rows =
     kind === 'clients'
       ? [
@@ -332,7 +333,8 @@ function mapParticipantToSheetRow(p: Participant, idx: number) {
  * Exports a single .xlsx Excel workbook with an "All Candidates" overview tab
  * plus 6 dedicated tabs — one for each JobCategory folder.
  */
-export function exportCandidatesSixSheetWorkbook(participants: Participant[]): void {
+export async function exportCandidatesSixSheetWorkbook(participants: Participant[]): Promise<void> {
+  const XLSX = await import('xlsx');
   const workbook = XLSX.utils.book_new();
   const allRows = participants.map((p, idx) => mapParticipantToSheetRow(p, idx));
   XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(allRows), 'All Candidates');

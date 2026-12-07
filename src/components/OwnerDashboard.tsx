@@ -750,7 +750,7 @@ export const OwnerDashboard: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {[
             { id: 'analytics' as const, label: 'Daily Summary', icon: BarChart3 },
             { id: 'participants' as const, label: `Full Database (${participants.length})`, icon: Database },
@@ -779,7 +779,7 @@ export const OwnerDashboard: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
                   activeTab === tab.id
                     ? 'bg-white text-[#2563EB] shadow-sm'
                     : 'bg-white/10 text-white hover:bg-white/20'
@@ -2439,7 +2439,7 @@ export const OwnerDashboard: React.FC = () => {
                     <span className="font-mono-num font-semibold text-emerald-700">
                       {v.salaryRangeLPA} • {v.openingsCount} seats
                     </span>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
                       <button
                         type="button"
                         onClick={() => setApplicantsModalVacancy(v)}

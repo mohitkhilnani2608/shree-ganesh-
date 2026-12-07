@@ -143,7 +143,7 @@ export const CandidateRoadmapSection: React.FC<CandidateRoadmapSectionProps> = (
               <button
                 type="button"
                 onClick={onStartRegister}
-                className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl bg-gradient-to-r from-[#2563EB] to-[#0D9488] px-5 py-3 text-xs font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg"
+                className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-gradient-to-r from-[#2563EB] to-[#0D9488] px-5 py-3 text-xs font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg sm:w-auto"
               >
                 Start Step 1: Register Now
                 <ArrowRight className="h-4 w-4" />

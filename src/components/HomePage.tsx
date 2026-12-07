@@ -172,12 +172,15 @@ export const HomePage: React.FC = () => {
       {/* FULL-IMAGE 5-SECOND ROTATING JOBS CAROUSEL BANNER (NO PAYS, NO SEARCH BAR) */}
       <section className="relative w-full overflow-hidden bg-[#0F172A]">
         {/* Full-Width Background Image Layer */}
-        <div className="relative min-h-[430px] w-full sm:min-h-[480px]">
+        <div className="relative min-h-[420px] w-full sm:min-h-[480px]">
           {heroSlides.map((slide, idx) => (
             <img
               key={`${slide.id}-${activeSlide === idx ? 'active' : 'idle'}`}
               src={slide.image}
               alt={slide.shortLabel}
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchPriority={idx === activeSlide ? 'high' : 'low'}
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
                 activeSlide === idx
                   ? 'animate-ken-burns opacity-100'
@@ -187,17 +190,17 @@ export const HomePage: React.FC = () => {
           ))}
 
           {/* Directional Dark Gradient Scrim for Crisp Readability */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0F172A]/95 via-[#0F172A]/75 to-[#0F172A]/25" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-transparent to-[#0F172A]/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0F172A]/95 via-[#0F172A]/80 to-[#0F172A]/35" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/90 via-transparent to-[#0F172A]/25" />
 
-          {/* Left/Right Carousel Arrows */}
+          {/* Left/Right Carousel Arrows (bottom-right on phones, centered sides on desktop) */}
           <button
             type="button"
             aria-label="Previous Slide"
             onClick={() =>
               setActiveSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)
             }
-            className="absolute left-3 top-1/2 z-20 -translate-y-1/2 rounded-full border border-white/25 bg-[#0F172A]/60 p-2.5 text-white backdrop-blur-md transition-colors hover:bg-[#2563EB] sm:left-6"
+            className="absolute bottom-3.5 right-16 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#0F172A]/70 text-white backdrop-blur-md transition-colors hover:bg-[#2563EB] sm:bottom-auto sm:left-6 sm:right-auto sm:top-1/2 sm:h-11 sm:w-11 sm:-translate-y-1/2"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -205,41 +208,41 @@ export const HomePage: React.FC = () => {
             type="button"
             aria-label="Next Slide"
             onClick={() => setActiveSlide((prev) => (prev + 1) % heroSlides.length)}
-            className="absolute right-3 top-1/2 z-20 -translate-y-1/2 rounded-full border border-white/25 bg-[#0F172A]/60 p-2.5 text-white backdrop-blur-md transition-colors hover:bg-[#2563EB] sm:right-6"
+            className="absolute bottom-3.5 right-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#0F172A]/70 text-white backdrop-blur-md transition-colors hover:bg-[#2563EB] sm:bottom-auto sm:right-6 sm:top-1/2 sm:h-11 sm:w-11 sm:-translate-y-1/2"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
 
           {/* Foreground Content Overlay */}
-          <div className="relative z-10 mx-auto flex min-h-[430px] max-w-7xl flex-col justify-center px-12 py-12 sm:min-h-[480px] sm:px-16 lg:py-14">
+          <div className="relative z-10 mx-auto flex min-h-[420px] max-w-7xl flex-col justify-center px-4 pb-16 pt-10 sm:min-h-[480px] sm:px-16 sm:py-12 lg:py-14">
             <div key={currentSlide.id} className="animate-slide-up max-w-2xl">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5EEAD4]/40 bg-[#0D9488]/25 px-3.5 py-1 text-xs font-semibold text-[#99F6E4] backdrop-blur-md">
-                  <ShieldCheck className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5EEAD4]/40 bg-[#0D9488]/25 px-3 py-1 text-[11px] font-semibold text-[#99F6E4] backdrop-blur-md sm:px-3.5 sm:text-xs">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                   {currentSlide.badge}
                 </span>
               </div>
 
-              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
+              <h1 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-white sm:mt-5 sm:text-5xl sm:leading-[1.12]">
                 {currentSlide.title}
               </h1>
 
-              <p className="mt-3.5 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-200 sm:mt-3.5 sm:text-base">
                 {currentSlide.subtitle}
               </p>
 
               {/* Jobs We Provide Chips (No Salary / Pay Mentioned) */}
-              <div className="mt-6">
+              <div className="mt-5 sm:mt-6">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#5EEAD4]">
                   Jobs We Provide In This Division:
                 </p>
-                <div className="mt-2.5 flex flex-wrap gap-2">
+                <div className="mt-2 flex flex-wrap gap-1.5 sm:mt-2.5 sm:gap-2">
                   {currentSlide.jobsOffered.map((jobName) => (
                     <span
                       key={jobName}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md sm:px-3 sm:py-1.5 sm:text-xs"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#5EEAD4]" />
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#5EEAD4]" />
                       {jobName}
                     </span>
                   ))}
@@ -247,24 +250,24 @@ export const HomePage: React.FC = () => {
               </div>
 
               {/* Clean Role Entry Actions */}
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-col items-stretch gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <button
                   onClick={() =>
                     navigate(
                       currentUser?.role === 'participant' ? 'participant-portal' : 'auth'
                     )
                   }
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-xs font-semibold text-white shadow-md transition-colors hover:bg-[#1D4ED8] sm:text-sm"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-xs font-semibold text-white shadow-md transition-colors hover:bg-[#1D4ED8] sm:text-sm"
                 >
-                  <ClipboardList className="h-4 w-4" />
+                  <ClipboardList className="h-4 w-4 shrink-0" />
                   Register for Job (Candidates)
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 shrink-0" />
                 </button>
                 <button
                   onClick={() => navigate('client-preview')}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20 sm:text-sm"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20 sm:text-sm"
                 >
-                  <Building2 className="h-4 w-4 text-[#5EEAD4]" />
+                  <Building2 className="h-4 w-4 shrink-0 text-[#5EEAD4]" />
                   Hire Staff (Client Form)
                 </button>
               </div>
@@ -506,7 +509,7 @@ export const HomePage: React.FC = () => {
                   return (
                     <div
                       key={vac.id}
-                      className={`flex w-[320px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-t-4 bg-white/95 p-6 backdrop-blur-md transition-all duration-500 sm:w-[365px] ${
+                      className={`flex w-[285px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-t-4 bg-white/95 p-5 backdrop-blur-md transition-all duration-500 min-[380px]:w-[315px] sm:w-[365px] sm:p-6 ${
                         isHighlighted
                           ? 'border-[#2563EB]/60 border-t-[#0D9488] shadow-xl shadow-blue-500/15 -translate-y-1'
                           : 'border-white/90 border-t-[#2563EB] shadow-md hover:-translate-y-1 hover:shadow-lg'
@@ -613,7 +616,7 @@ export const HomePage: React.FC = () => {
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#5EEAD4] backdrop-blur-sm">
                 <Quote className="h-3.5 w-3.5" /> Client &amp; Candidate Reviews
               </span>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-white">
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 What Local Businesses &amp; Candidates Say
               </h2>
               <p className="mt-1.5 text-sm text-slate-300">
@@ -623,7 +626,7 @@ export const HomePage: React.FC = () => {
             </div>
 
             {/* Review Filter Pills */}
-            <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 p-1 backdrop-blur-md">
+            <div className="flex w-full items-center justify-between gap-1.5 rounded-xl border border-white/15 bg-white/10 p-1 backdrop-blur-md sm:w-auto sm:justify-start sm:gap-2">
               {(['All', 'Client', 'Candidate'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -686,10 +689,10 @@ export const HomePage: React.FC = () => {
 
           {/* Quick Bottom CTA Strip */}
           <div className="mt-10 grid gap-4 md:grid-cols-2">
-            <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-md">
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-md sm:flex-row sm:items-center">
               <div>
                 <h3 className="flex items-center gap-2 text-sm font-bold text-white">
-                  <ClipboardList className="h-4 w-4 text-[#5EEAD4]" />
+                  <ClipboardList className="h-4 w-4 shrink-0 text-[#5EEAD4]" />
                   Looking for a Job in Accounts, CA or Jeans Market?
                 </h3>
                 <p className="mt-1 text-xs text-slate-300">
@@ -698,26 +701,26 @@ export const HomePage: React.FC = () => {
               </div>
               <button
                 onClick={() => navigate('auth')}
-                className="shrink-0 rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#0F172A] hover:bg-slate-100"
+                className="min-h-[42px] w-full shrink-0 rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#0F172A] hover:bg-slate-100 sm:w-auto"
               >
                 Candidate Login
               </button>
             </div>
 
-            <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-md">
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-md sm:flex-row sm:items-center">
               <div>
                 <h3 className="flex items-center gap-2 text-sm font-bold text-white">
-                  <Building2 className="h-4 w-4 text-[#5EEAD4]" />
+                  <Building2 className="h-4 w-4 shrink-0 text-[#5EEAD4]" />
                   Need Counter Staff, Tally Clerk or CA Staff?
                 </h3>
                 <p className="mt-1 text-xs text-slate-300">
                   Submit a Client Vacancy Form or ping our WhatsApp desk.
                 </p>
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="flex w-full shrink-0 gap-2 sm:w-auto">
                 <button
                   onClick={() => navigate('client-preview')}
-                  className="rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-bold text-white hover:bg-[#0F766E]"
+                  className="min-h-[42px] flex-1 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-bold text-white hover:bg-[#0F766E] sm:flex-none"
                 >
                   Post a Job
                 </button>
@@ -727,7 +730,7 @@ export const HomePage: React.FC = () => {
                   )}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xl border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/20"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-bold text-white hover:bg-white/20"
                 >
                   <MessageCircle className="h-3.5 w-3.5" />
                   WA

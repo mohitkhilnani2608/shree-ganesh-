@@ -1,18 +1,40 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { AlertTriangle, CheckCircle2, RefreshCw, X } from 'lucide-react';
-import { AboutPage } from './components/AboutPage';
-import { AuthPage } from './components/AuthPage';
-import { ClientPreviewPage } from './components/ClientPreviewPage';
 import { Footer } from './components/Footer';
 import { HomePage } from './components/HomePage';
-import { JobsPage } from './components/JobsPage';
 import { Navbar } from './components/Navbar';
-import { OwnerDashboard } from './components/OwnerDashboard';
-import { OwnerLoginPage } from './components/OwnerLoginPage';
-import { ParticipantPortal } from './components/ParticipantPortal';
-import { ResumeUploadModal } from './components/ResumeUploadModal';
 import { AppProvider, useApp } from './context/AppContext';
 import type { AppPage } from './types';
+
+const JobsPage = lazy(() => import('./components/JobsPage').then((m) => ({ default: m.JobsPage })));
+const AboutPage = lazy(() =>
+  import('./components/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const AuthPage = lazy(() => import('./components/AuthPage').then((m) => ({ default: m.AuthPage })));
+const ClientPreviewPage = lazy(() =>
+  import('./components/ClientPreviewPage').then((m) => ({ default: m.ClientPreviewPage }))
+);
+const OwnerLoginPage = lazy(() =>
+  import('./components/OwnerLoginPage').then((m) => ({ default: m.OwnerLoginPage }))
+);
+const OwnerDashboard = lazy(() =>
+  import('./components/OwnerDashboard').then((m) => ({ default: m.OwnerDashboard }))
+);
+const ParticipantPortal = lazy(() =>
+  import('./components/ParticipantPortal').then((m) => ({ default: m.ParticipantPortal }))
+);
+const ResumeUploadModal = lazy(() =>
+  import('./components/ResumeUploadModal').then((m) => ({ default: m.ResumeUploadModal }))
+);
+
+const PageLoader: React.FC = () => (
+  <div className="mx-auto flex min-h-[45vh] max-w-7xl items-center justify-center px-4 py-16">
+    <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#2563EB] border-t-transparent" />
+      <span className="text-xs font-semibold text-slate-600">Loading page...</span>
+    </div>
+  </div>
+);
 
 const PAGE_SEO: Record<AppPage, { title: string; description: string }> = {
   home: {
@@ -184,8 +206,20 @@ const PageRouter: React.FC = () => {
         aria-hidden="true"
         className="ios-water-ripple-veil pointer-events-none fixed inset-x-0 top-14 z-30 mx-auto h-52 max-w-4xl rounded-full bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.28),rgba(37,99,235,0.14)_45%,transparent_75%)] blur-2xl"
       />
-      <div className="ios-water-page-enter">{renderActivePage()}</div>
+      <div className="ios-water-page-enter">
+        <Suspense fallback={<PageLoader />}>{renderActivePage()}</Suspense>
+      </div>
     </div>
+  );
+};
+
+const LazyResumeModalHost: React.FC = () => {
+  const { resumeUploadModalOpen } = useApp();
+  if (!resumeUploadModalOpen) return null;
+  return (
+    <Suspense fallback={null}>
+      <ResumeUploadModal />
+    </Suspense>
   );
 };
 
@@ -193,13 +227,13 @@ export function App() {
   return (
     <AppErrorBoundary>
       <AppProvider>
-        <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
+        <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F8FAFC] text-[#0F172A]">
           <Navbar />
           <WebsiteAlertBar />
           <main className="flex-1">
             <PageRouter />
           </main>
-          <ResumeUploadModal />
+          <LazyResumeModalHost />
           <Footer />
         </div>
       </AppProvider>
