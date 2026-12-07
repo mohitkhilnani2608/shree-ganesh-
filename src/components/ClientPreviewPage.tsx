@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Briefcase,
   Building2,
-  CheckCircle2,
   MessageCircle,
   Send,
 } from 'lucide-react';
@@ -20,6 +19,8 @@ export const ClientPreviewPage: React.FC = () => {
     upsertClientProfile,
     updateVacancyStatus,
     currentUser,
+    navigate,
+    showWebsiteAlert,
   } = useApp();
 
   const [companyName, setCompanyName] = useState(currentUser?.companyName || '');
@@ -42,7 +43,6 @@ export const ClientPreviewPage: React.FC = () => {
   const [skillsText, setSkillsText] = useState('Tally Prime, GST Billing, Counter Sales');
   const [description, setDescription] = useState('');
   const [ownerNotes, setOwnerNotes] = useState('');
-  const [submittedNotice, setSubmittedNotice] = useState<string | null>(null);
 
   const clientSubmittedVacancies = vacancies.filter((v) => {
     if (v.postedBy !== 'Client') return false;
@@ -89,12 +89,16 @@ export const ClientPreviewPage: React.FC = () => {
       ownerNotes,
     });
 
-    setSubmittedNotice(
-      `Vacancy "${title}" submitted for ${companyName}! Owner Sunil Khilnani will review it and enter it into the Vacancies Database.`
-    );
+    const postedTitle = sanitizeText(title, 140);
+    const postedCompany = sanitizeText(companyName, 140);
     setTitle('');
     setDescription('');
     setOwnerNotes('');
+    navigate('home');
+    showWebsiteAlert(
+      'Job Posting Created!',
+      `Form filled for "${postedTitle}" (${postedCompany}). Submitted to Owner Sunil Khilnani for review.`
+    );
   };
 
   return (
@@ -139,13 +143,6 @@ export const ClientPreviewPage: React.FC = () => {
           <p className="mt-1 text-xs text-slate-500">
             All fields marked with * are reviewed directly by the Owner before publishing live.
           </p>
-
-          {submittedNotice && (
-            <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-medium text-emerald-800">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-              {submittedNotice}
-            </div>
-          )}
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
