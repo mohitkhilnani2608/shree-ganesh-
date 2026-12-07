@@ -64,6 +64,7 @@ export const HomePage: React.FC = () => {
       id: 'slide-1',
       shortLabel: 'Jeans & Garment Market',
       image: '/banners/hero-jeans-showroom.jpg',
+      mobileImage: '/banners/mobile-jeans-showroom.jpg',
       badge: 'R Shree Ganesh Placement Services • 23+ Years Experience',
       title: 'Staffing for Wholesale & Retail Jeans Market',
       subtitle:
@@ -81,6 +82,7 @@ export const HomePage: React.FC = () => {
       id: 'slide-2',
       shortLabel: 'Accountants & GST Staff',
       image: '/banners/hero-ca-accounts.jpg',
+      mobileImage: '/banners/mobile-ca-accounts.jpg',
       badge: 'CA Firms, Traders & Commercial Offices',
       title: 'Chartered Accountants, Tally Prime & GST Specialists',
       subtitle:
@@ -98,6 +100,7 @@ export const HomePage: React.FC = () => {
       id: 'slide-3',
       shortLabel: 'Supervisors, Telecallers & Helpers',
       image: '/banners/hero-mediation-desk.jpg',
+      mobileImage: '/banners/mobile-mediation-desk.jpg',
       badge: 'Ulhasnagar & Ambernath Offices • Direct Owner Mediation',
       title: 'Supervisors, Receptionists, Telecallers & Helpers',
       subtitle:
@@ -169,44 +172,82 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="bg-[#F8FAFC]">
-      {/* COMPLETE 5-SECOND ROTATING HERO BANNER (EXACT 1280x714 ASPECT FIT, ZERO CROPPING) */}
-      <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#131C36] to-[#0B1120]">
-        <div className="mx-auto max-w-7xl px-4 pb-5 pt-4 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
-          <div className="grid items-center gap-5 lg:grid-cols-12 lg:gap-10">
-            {/* Framed Exact-Aspect Visual Showcase (1280x714 -> 100% uncropped on mobile & desktop) */}
-            <div className="order-first lg:order-last lg:col-span-6">
-              <div className="relative aspect-[1280/714] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#090F1E] shadow-2xl">
-                {heroSlides.map((slide, idx) => (
-                  <img
-                    key={slide.id}
-                    src={slide.image}
-                    alt={slide.shortLabel}
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    fetchPriority={idx === activeSlide ? 'high' : 'low'}
-                    className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${
-                      activeSlide === idx ? 'opacity-100' : 'pointer-events-none opacity-0'
-                    }`}
-                  />
-                ))}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#090F1E]/80 via-[#090F1E]/25 to-transparent" />
-                <div className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#0F172A]/80 px-3 py-1 text-[11px] font-bold text-[#99F6E4] backdrop-blur-md">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#5EEAD4]" />
-                  {currentSlide.shortLabel} • {activeSlide + 1}/{heroSlides.length}
-                </div>
-              </div>
-            </div>
+      {/* FULL-IMAGE 5-SECOND ROTATING BANNER: SEPARATE MOBILE PORTRAIT PICS + ORIGINAL WEB FULL-BLEED BANNER */}
+      <section className="relative w-full overflow-hidden bg-[#0F172A]">
+        <div className="relative w-full sm:min-h-[480px]">
+          {/* Mobile-only separate portrait image layer (uncropped faces/subjects positioned cleanly in top zone) */}
+          <div className="sm:hidden">
+            {heroSlides.map((slide, idx) => (
+              <img
+                key={`mob-${slide.id}`}
+                src={slide.mobileImage}
+                alt={slide.shortLabel}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                fetchPriority={idx === activeSlide ? 'high' : 'low'}
+                className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-500 ${
+                  activeSlide === idx ? 'opacity-100' : 'pointer-events-none opacity-0'
+                }`}
+              />
+            ))}
+            {/* Subtle gradient keeping upper photo subjects bright while making lower copy sharp */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/80 to-transparent" />
+          </div>
 
-            {/* Hero Copy & Primary Actions */}
-            <div key={currentSlide.id} className="animate-slide-up lg:col-span-6">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5EEAD4]/40 bg-[#0D9488]/25 px-3 py-1 text-[11px] font-semibold text-[#99F6E4] backdrop-blur-md sm:px-3.5 sm:text-xs">
+          {/* Web / Desktop full-bleed background layer (unchanged original design) */}
+          <div className="hidden sm:block">
+            {heroSlides.map((slide, idx) => (
+              <img
+                key={`${slide.id}-${activeSlide === idx ? 'active' : 'idle'}`}
+                src={slide.image}
+                alt={slide.shortLabel}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                fetchPriority={idx === activeSlide ? 'high' : 'low'}
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                  activeSlide === idx
+                    ? 'animate-ken-burns opacity-100'
+                    : 'pointer-events-none opacity-0'
+                }`}
+              />
+            ))}
+
+            {/* Directional Dark Gradient Scrim for Crisp Readability */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0F172A]/95 via-[#0F172A]/75 to-[#0F172A]/25" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-transparent to-[#0F172A]/20" />
+          </div>
+
+          {/* Desktop Left/Right Side Arrows (same as original web) */}
+          <button
+            type="button"
+            aria-label="Previous Slide"
+            onClick={() =>
+              setActiveSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)
+            }
+            className="hidden sm:flex sm:absolute sm:left-6 sm:top-1/2 sm:z-20 sm:h-11 sm:w-11 sm:-translate-y-1/2 sm:items-center sm:justify-center sm:rounded-full sm:border sm:border-white/25 sm:bg-[#0F172A]/60 sm:text-white sm:backdrop-blur-md sm:transition-colors sm:hover:bg-[#2563EB]"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next Slide"
+            onClick={() => setActiveSlide((prev) => (prev + 1) % heroSlides.length)}
+            className="hidden sm:flex sm:absolute sm:right-6 sm:top-1/2 sm:z-20 sm:h-11 sm:w-11 sm:-translate-y-1/2 sm:items-center sm:justify-center sm:rounded-full sm:border sm:border-white/25 sm:bg-[#0F172A]/60 sm:text-white sm:backdrop-blur-md sm:transition-colors sm:hover:bg-[#2563EB]"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+
+          {/* Foreground Content Overlay (pt-56 on mobile leaves upper portrait photo cleanly visible) */}
+          <div className="relative z-10 mx-auto flex max-w-7xl flex-col justify-end px-4 pb-5 pt-56 sm:min-h-[480px] sm:justify-center sm:px-16 sm:py-12 lg:py-14">
+            <div key={currentSlide.id} className="animate-slide-up max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5EEAD4]/40 bg-[#0D9488]/30 px-3 py-1 text-[11px] font-semibold text-[#99F6E4] backdrop-blur-md sm:px-3.5 sm:text-xs">
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                   {currentSlide.badge}
                 </span>
               </div>
 
-              <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:mt-4 sm:text-4xl sm:leading-[1.14] lg:text-[42px]">
+              <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:mt-5 sm:text-5xl sm:leading-[1.12]">
                 {currentSlide.title}
               </h1>
 
@@ -214,8 +255,8 @@ export const HomePage: React.FC = () => {
                 {currentSlide.subtitle}
               </p>
 
-              {/* Jobs We Provide Chips */}
-              <div className="mt-4 sm:mt-5">
+              {/* Jobs We Provide Chips (No Salary / Pay Mentioned) */}
+              <div className="mt-4 sm:mt-6">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-[#5EEAD4] sm:text-[11px]">
                   Jobs We Provide In This Division:
                 </p>
@@ -223,7 +264,7 @@ export const HomePage: React.FC = () => {
                   {currentSlide.jobsOffered.map((jobName) => (
                     <span
                       key={jobName}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-xs"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-xs"
                     >
                       <CheckCircle2 className="h-3 w-3 shrink-0 text-[#5EEAD4] sm:h-3.5 sm:w-3.5" />
                       {jobName}
@@ -233,7 +274,7 @@ export const HomePage: React.FC = () => {
               </div>
 
               {/* Clean Role Entry Actions */}
-              <div className="mt-5 flex flex-col items-stretch gap-2.5 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+              <div className="mt-5 flex flex-col items-stretch gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <button
                   onClick={() =>
                     navigate(
@@ -255,58 +296,53 @@ export const HomePage: React.FC = () => {
                 </button>
               </div>
             </div>
-          </div>
 
-          {/* Complete Carousel Bottom Bar: Slide Switchers + Prev/Next Controls */}
-          <div className="mt-6 flex items-center justify-between gap-3 border-t border-white/15 pt-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {heroSlides.map((slide, idx) => {
-                const isActive = idx === activeSlide;
-                return (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    onClick={() => setActiveSlide(idx)}
-                    aria-label={`Go to slide ${idx + 1}: ${slide.shortLabel}`}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
-                      isActive
-                        ? 'bg-white text-[#0F172A] shadow-xs'
-                        : 'bg-white/10 text-slate-300 hover:bg-white/20'
-                    }`}
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        isActive ? 'bg-[#2563EB]' : 'bg-slate-400'
+            {/* Mobile Carousel Switcher & Prev/Next Bar */}
+            <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/15 pt-3.5 sm:hidden">
+              <div className="flex items-center gap-1.5">
+                {heroSlides.map((slide, idx) => {
+                  const isActive = idx === activeSlide;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      onClick={() => setActiveSlide(idx)}
+                      aria-label={`Go to slide ${idx + 1}: ${slide.shortLabel}`}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                        isActive ? 'bg-white text-[#0F172A]' : 'bg-white/15 text-slate-200'
                       }`}
-                    />
-                    <span className="hidden min-[400px]:inline">
-                      {slide.shortLabel.split('&')[0].trim()}
-                    </span>
-                    <span className="min-[400px]:hidden">{idx + 1}</span>
-                  </button>
-                );
-              })}
-            </div>
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          isActive ? 'bg-[#2563EB]' : 'bg-slate-400'
+                        }`}
+                      />
+                      <span>{idx + 1}/3</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Previous Slide"
-                onClick={() =>
-                  setActiveSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)
-                }
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-[#2563EB]"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next Slide"
-                onClick={() => setActiveSlide((prev) => (prev + 1) % heroSlides.length)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-[#2563EB]"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label="Previous Slide"
+                  onClick={() =>
+                    setActiveSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)
+                  }
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white active:bg-[#2563EB]"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next Slide"
+                  onClick={() => setActiveSlide((prev) => (prev + 1) % heroSlides.length)}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white active:bg-[#2563EB]"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
