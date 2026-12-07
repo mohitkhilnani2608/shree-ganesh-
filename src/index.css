@@ -126,6 +126,11 @@
   animation: progressFill3s 3s linear both;
 }
 
+.animate-progress-5s {
+  transform-origin: left center;
+  animation: progressFill3s 5s linear both;
+}
+
 .animate-marquee {
   display: flex;
   width: max-content;

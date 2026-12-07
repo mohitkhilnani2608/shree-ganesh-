@@ -169,38 +169,62 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="bg-[#F8FAFC]">
-      {/* FULL-IMAGE 5-SECOND ROTATING JOBS CAROUSEL BANNER (NO PAYS, NO SEARCH BAR) */}
+      {/* COMPLETE 5-SECOND ROTATING HERO BANNER */}
       <section className="relative w-full overflow-hidden bg-[#0F172A]">
-        {/* Full-Width Background Image Layer */}
-        <div className="relative min-h-[420px] w-full sm:min-h-[480px]">
+        {/* Mobile Top 16:9 Photo Showcase (uncropped, crisp photography above copy) */}
+        <div className="relative aspect-[16/9] max-h-56 w-full overflow-hidden sm:hidden">
           {heroSlides.map((slide, idx) => (
             <img
-              key={`${slide.id}-${activeSlide === idx ? 'active' : 'idle'}`}
+              key={`mob-${slide.id}-${activeSlide === idx ? 'active' : 'idle'}`}
               src={slide.image}
               alt={slide.shortLabel}
               loading={idx === 0 ? 'eager' : 'lazy'}
               decoding="async"
               fetchPriority={idx === activeSlide ? 'high' : 'low'}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-                activeSlide === idx
-                  ? 'animate-ken-burns opacity-100'
-                  : 'pointer-events-none opacity-0'
+              className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ${
+                activeSlide === idx ? 'opacity-100' : 'pointer-events-none opacity-0'
               }`}
             />
           ))}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/20 to-black/25" />
+          <div className="absolute left-3.5 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#0F172A]/75 px-3 py-1 text-[11px] font-bold text-[#99F6E4] backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#5EEAD4]" />
+            {currentSlide.shortLabel} • {activeSlide + 1}/{heroSlides.length}
+          </div>
+        </div>
 
-          {/* Directional Dark Gradient Scrim for Crisp Readability */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0F172A]/95 via-[#0F172A]/80 to-[#0F172A]/35" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/90 via-transparent to-[#0F172A]/25" />
+        {/* Desktop Full-Bleed Background Layer */}
+        <div className="relative w-full sm:min-h-[500px]">
+          <div className="hidden sm:block">
+            {heroSlides.map((slide, idx) => (
+              <img
+                key={`${slide.id}-${activeSlide === idx ? 'active' : 'idle'}`}
+                src={slide.image}
+                alt={slide.shortLabel}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                fetchPriority={idx === activeSlide ? 'high' : 'low'}
+                className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ${
+                  activeSlide === idx
+                    ? 'animate-ken-burns opacity-100'
+                    : 'pointer-events-none opacity-0'
+                }`}
+              />
+            ))}
 
-          {/* Left/Right Carousel Arrows (bottom-right on phones, centered sides on desktop) */}
+            {/* Desktop Directional Scrim (keeps right side visual vibrant) */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0F172A]/95 via-[#0F172A]/72 to-[#0F172A]/20" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/90 via-transparent to-[#0F172A]/20" />
+          </div>
+
+          {/* Desktop Left/Right Side Arrows */}
           <button
             type="button"
             aria-label="Previous Slide"
             onClick={() =>
               setActiveSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)
             }
-            className="absolute bottom-3.5 right-16 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#0F172A]/70 text-white backdrop-blur-md transition-colors hover:bg-[#2563EB] sm:bottom-auto sm:left-6 sm:right-auto sm:top-1/2 sm:h-11 sm:w-11 sm:-translate-y-1/2"
+            className="hidden sm:flex sm:absolute sm:left-6 sm:top-1/2 sm:z-20 sm:h-11 sm:w-11 sm:-translate-y-1/2 sm:items-center sm:justify-center sm:rounded-full sm:border sm:border-white/25 sm:bg-[#0F172A]/65 sm:text-white sm:backdrop-blur-md sm:transition-colors sm:hover:bg-[#2563EB]"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -208,41 +232,41 @@ export const HomePage: React.FC = () => {
             type="button"
             aria-label="Next Slide"
             onClick={() => setActiveSlide((prev) => (prev + 1) % heroSlides.length)}
-            className="absolute bottom-3.5 right-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#0F172A]/70 text-white backdrop-blur-md transition-colors hover:bg-[#2563EB] sm:bottom-auto sm:right-6 sm:top-1/2 sm:h-11 sm:w-11 sm:-translate-y-1/2"
+            className="hidden sm:flex sm:absolute sm:right-6 sm:top-1/2 sm:z-20 sm:h-11 sm:w-11 sm:-translate-y-1/2 sm:items-center sm:justify-center sm:rounded-full sm:border sm:border-white/25 sm:bg-[#0F172A]/65 sm:text-white sm:backdrop-blur-md sm:transition-colors sm:hover:bg-[#2563EB]"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
 
-          {/* Foreground Content Overlay */}
-          <div className="relative z-10 mx-auto flex min-h-[420px] max-w-7xl flex-col justify-center px-4 pb-16 pt-10 sm:min-h-[480px] sm:px-16 sm:py-12 lg:py-14">
+          {/* Foreground Hero Content + Integrated Carousel Controls */}
+          <div className="relative z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-6 pt-2 sm:min-h-[500px] sm:px-20 sm:py-12">
             <div key={currentSlide.id} className="animate-slide-up max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5EEAD4]/40 bg-[#0D9488]/25 px-3 py-1 text-[11px] font-semibold text-[#99F6E4] backdrop-blur-md sm:px-3.5 sm:text-xs">
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                   {currentSlide.badge}
                 </span>
               </div>
 
-              <h1 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-white sm:mt-5 sm:text-5xl sm:leading-[1.12]">
+              <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:mt-5 sm:text-5xl sm:leading-[1.12]">
                 {currentSlide.title}
               </h1>
 
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-200 sm:mt-3.5 sm:text-base">
+              <p className="mt-2.5 max-w-xl text-xs leading-relaxed text-slate-200 sm:mt-3.5 sm:text-base">
                 {currentSlide.subtitle}
               </p>
 
               {/* Jobs We Provide Chips (No Salary / Pay Mentioned) */}
-              <div className="mt-5 sm:mt-6">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5EEAD4]">
+              <div className="mt-4 sm:mt-6">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#5EEAD4] sm:text-[11px]">
                   Jobs We Provide In This Division:
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5 sm:mt-2.5 sm:gap-2">
                   {currentSlide.jobsOffered.map((jobName) => (
                     <span
                       key={jobName}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md sm:px-3 sm:py-1.5 sm:text-xs"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-xs"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#5EEAD4]" />
+                      <CheckCircle2 className="h-3 w-3 shrink-0 text-[#5EEAD4] sm:h-3.5 sm:w-3.5" />
                       {jobName}
                     </span>
                   ))}
@@ -250,7 +274,7 @@ export const HomePage: React.FC = () => {
               </div>
 
               {/* Clean Role Entry Actions */}
-              <div className="mt-6 flex flex-col items-stretch gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+              <div className="mt-5 flex flex-col items-stretch gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <button
                   onClick={() =>
                     navigate(
@@ -272,6 +296,65 @@ export const HomePage: React.FC = () => {
                 </button>
               </div>
             </div>
+
+            {/* Complete Carousel Bottom Bar: Slide Switchers + Prev/Next Controls */}
+            <div className="mt-6 flex items-center justify-between gap-3 border-t border-white/15 pt-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {heroSlides.map((slide, idx) => {
+                  const isActive = idx === activeSlide;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      onClick={() => setActiveSlide(idx)}
+                      aria-label={`Go to slide ${idx + 1}: ${slide.shortLabel}`}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                        isActive
+                          ? 'bg-white text-[#0F172A] shadow-xs'
+                          : 'bg-white/10 text-slate-300 hover:bg-white/20'
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          isActive ? 'bg-[#2563EB]' : 'bg-slate-400'
+                        }`}
+                      />
+                      <span className="hidden min-[400px]:inline">{slide.shortLabel.split('&')[0].trim()}</span>
+                      <span className="min-[400px]:hidden">{idx + 1}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-1.5 sm:hidden">
+                <button
+                  type="button"
+                  aria-label="Previous Slide"
+                  onClick={() =>
+                    setActiveSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)
+                  }
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white active:bg-[#2563EB]"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next Slide"
+                  onClick={() => setActiveSlide((prev) => (prev + 1) % heroSlides.length)}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white active:bg-[#2563EB]"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Live 5-second Auto-Rotate Progress Strip */}
+          <div className="h-1 w-full bg-white/10">
+            <div
+              key={activeSlide}
+              className="animate-progress-5s h-full w-full bg-gradient-to-r from-[#2563EB] via-[#38BDF8] to-[#5EEAD4]"
+            />
           </div>
         </div>
       </section>
