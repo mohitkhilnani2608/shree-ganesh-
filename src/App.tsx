@@ -124,20 +124,47 @@ const WebsiteAlertBar: React.FC = () => {
 
   if (!websiteAlert) return null;
 
+  const isDanger = websiteAlert.tone === 'danger';
+  const isWarning = websiteAlert.tone === 'warning';
+
+  const barStyle = isDanger
+    ? 'border-rose-300 bg-rose-50 text-rose-900'
+    : isWarning
+      ? 'border-amber-300 bg-amber-50 text-amber-900'
+      : 'border-emerald-200 bg-[#DCFCE7] text-[#166534]';
+
+  const subtitleStyle = isDanger
+    ? 'text-rose-700'
+    : isWarning
+      ? 'text-amber-800'
+      : 'text-emerald-800';
+
+  const dismissStyle = isDanger
+    ? 'text-rose-700 hover:bg-rose-200/60'
+    : isWarning
+      ? 'text-amber-800 hover:bg-amber-200/60'
+      : 'text-[#166534] hover:bg-emerald-200/60';
+
   return (
-    <div className="border-b border-emerald-200 bg-[#DCFCE7] px-4 py-3 text-[#166534] shadow-xs">
+    <div className={`border-b px-4 py-3 shadow-xs ${barStyle}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 sm:px-2">
         <div className="flex items-center gap-3">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#166534]" />
+          {isDanger ? (
+            <AlertTriangle className="h-5 w-5 shrink-0 text-rose-600" />
+          ) : isWarning ? (
+            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" />
+          ) : (
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-[#166534]" />
+          )}
           <div>
             <p className="text-sm font-bold">{websiteAlert.title}</p>
-            <p className="text-xs font-medium text-emerald-800">{websiteAlert.subtitle}</p>
+            <p className={`text-xs font-medium ${subtitleStyle}`}>{websiteAlert.subtitle}</p>
           </div>
         </div>
         <button
           onClick={clearWebsiteAlert}
           aria-label="Dismiss Alert"
-          className="rounded-lg p-1 text-[#166534] hover:bg-emerald-200/60"
+          className={`rounded-lg p-1 ${dismissStyle}`}
         >
           <X className="h-4 w-4" />
         </button>

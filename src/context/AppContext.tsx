@@ -169,8 +169,12 @@ interface CategorizedResumeSaveInput {
 }
 
 interface AppContextValue extends AppState {
-  websiteAlert: { title: string; subtitle: string } | null;
-  showWebsiteAlert: (title: string, subtitle: string) => void;
+  websiteAlert: { title: string; subtitle: string; tone?: 'success' | 'danger' | 'warning' } | null;
+  showWebsiteAlert: (
+    title: string,
+    subtitle: string,
+    tone?: 'success' | 'danger' | 'warning'
+  ) => void;
   clearWebsiteAlert: () => void;
   resumeUploadModalOpen: boolean;
   setResumeUploadModalOpen: (open: boolean) => void;
@@ -407,9 +411,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [state, setState] = useState<AppState>(getInitialState);
   const [resumeUploadModalOpen, setResumeUploadModalOpen] = useState(false);
   const [pendingUploadAfterAuth, setPendingUploadAfterAuth] = useState(false);
-  const [websiteAlert, setWebsiteAlert] = useState<{ title: string; subtitle: string } | null>(
-    null
-  );
+  const [websiteAlert, setWebsiteAlert] = useState<{
+    title: string;
+    subtitle: string;
+    tone?: 'success' | 'danger' | 'warning';
+  } | null>(null);
   const [hasRollbackSnapshot, setHasRollbackSnapshot] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return Boolean(localStorage.getItem(ROLLBACK_KEY));
@@ -422,8 +428,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
   const resumeModelStats = useMemo(() => trainedModel.getStats(), [trainedModel]);
 
-  const showWebsiteAlert = (title: string, subtitle: string) => {
-    setWebsiteAlert({ title, subtitle });
+  const showWebsiteAlert = (
+    title: string,
+    subtitle: string,
+    tone: 'success' | 'danger' | 'warning' = 'success'
+  ) => {
+    setWebsiteAlert({ title, subtitle, tone });
   };
 
   const clearWebsiteAlert = () => {
@@ -1382,7 +1392,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
     showWebsiteAlert(
       'Job Reported',
-      `Thank you — "${vac.title}" has been flagged for Boss moderation review.`
+      `Thank you — "${vac.title}" has been flagged for Boss moderation review.`,
+      'danger'
     );
   };
 
